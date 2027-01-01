@@ -12,6 +12,14 @@ final class TextsTests: XCTestCase {
         }
     }
 
+    func testAutomaticLanguage() {
+        XCTAssertEqual(Language.preferred(from: ["hu-RO", "ro-RO"]), .hu)
+        XCTAssertEqual(Language.preferred(from: ["ro-RO", "hu-RO"]), .ro)
+        XCTAssertEqual(Language.preferred(from: ["en-US", "hu-HU"]), .hu)
+        XCTAssertEqual(Language.preferred(from: ["en-US", "de-DE"]), .ro)
+        XCTAssertEqual(Language.preferred(from: []), .ro)
+    }
+
     func testDates() {
         let ro = Texts(.ro), hu = Texts(.hu), date = day("2027-01-06")
         XCTAssertEqual(ro.date(date), "Miercuri, 6 ianuarie")

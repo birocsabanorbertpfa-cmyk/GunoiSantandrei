@@ -13,7 +13,13 @@ enum Camera {
         try write(XCUIScreen.main.screenshot().pngRepresentation, name + ".png")
     }
 
-    static func write(_ data: Data, _ name: String) throws {
+    /// What was on the screen, for finding out why a test failed.
+    static func dump(_ app: XCUIApplication, _ name: String) throws {
+        try shoot(name)
+        try write(Data(app.debugDescription.utf8), name + ".txt")
+    }
+
+    private static func write(_ data: Data, _ name: String) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try data.write(to: folder.appending(path: name))
     }

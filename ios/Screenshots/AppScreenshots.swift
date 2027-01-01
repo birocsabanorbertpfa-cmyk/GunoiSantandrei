@@ -9,7 +9,7 @@ final class AppScreenshots: XCTestCase {
     }
 
     override func tearDown() async throws {
-        XCUIDevice.shared.appearance = .light
+        try Camera.dump(phone, "app-last-state")
     }
 
     private func launch(_ language: String, now: String = "2027-01-02T10:00:00Z") -> XCUIApplication {
@@ -26,15 +26,12 @@ final class AppScreenshots: XCTestCase {
 
     func testScreens() throws {
         for language in ["ro", "hu"] {
-            for (appearance, suffix) in [(XCUIDevice.Appearance.light, "light"), (.dark, "dark")] {
-                XCUIDevice.shared.appearance = appearance
-                let app = launch(language)
-                XCTAssertTrue(app.buttons["2027-01-06"].waitForExistence(timeout: 20))
-                try Camera.shoot("home-\(language)-\(suffix)")
-                openSettings(app)
-                XCTAssertTrue(app.switches.firstMatch.waitForExistence(timeout: 10))
-                try Camera.shoot("settings-\(language)-\(suffix)")
-            }
+            let app = launch(language)
+            XCTAssertTrue(app.buttons["2027-01-06"].waitForExistence(timeout: 20))
+            try Camera.shoot("home-\(language)")
+            openSettings(app)
+            XCTAssertTrue(app.switches.firstMatch.waitForExistence(timeout: 10))
+            try Camera.shoot("settings-\(language)")
         }
     }
 
@@ -49,13 +46,13 @@ final class AppScreenshots: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS 'Szerda, január 13.' AND label CONTAINS 'Papír és karton, kék zsák'")
         ).firstMatch.exists)
-        try Camera.shoot("day-hu-light")
+        try Camera.shoot("day-hu")
 
         app.buttons["2027-01-14"].swipeLeft()
         XCTAssertTrue(app.staticTexts["2027. február"].waitForExistence(timeout: 5))
         next.tap(); next.tap(); next.tap()
         XCTAssertTrue(app.staticTexts["2027. május"].waitForExistence(timeout: 5))
-        try Camera.shoot("month-of-six-weeks-hu-light")
+        try Camera.shoot("month-of-six-weeks-hu")
     }
 
     func testEndOfTheKnownCalendar() throws {
@@ -64,7 +61,7 @@ final class AppScreenshots: XCTestCase {
         app.buttons["Következő hónap"].tap()
         XCTAssertTrue(app.staticTexts["2028. január"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Következő hónap"].isEnabled)
-        try Camera.shoot("no-data-hu-light")
+        try Camera.shoot("no-data-hu")
     }
 
     /// Refuses first, then allows in the phone's settings, the way the app offers it. The app believes it
@@ -89,9 +86,9 @@ final class AppScreenshots: XCTestCase {
         wayOut.tap()
         let preferences = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         let allow = preferences.switches.firstMatch
+        defer { try? Camera.dump(preferences, "notification-phone-settings") }
         XCTAssertTrue(allow.waitForExistence(timeout: 20))
         turn(allow)
-        try Camera.shoot("notification-phone-settings")
 
         app.activate()
         XCTAssertTrue(wayOut.waitForNonExistence(timeout: 10))

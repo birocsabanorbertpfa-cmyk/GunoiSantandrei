@@ -4,9 +4,15 @@ import SwiftUI
 enum Language: String, CaseIterable, Sendable {
     case ro, hu
 
-    /// What iOS picked for this app. Romanian on phones that speak neither language.
-    static var automatic: Language {
-        Bundle.main.preferredLocalizations.first.flatMap(Language.init) ?? .ro
+    /// The phone's language. iOS puts the one chosen for this app in its own settings first in the list.
+    static var automatic: Language { preferred(from: Locale.preferredLanguages) }
+
+    /// Romanian on phones that speak neither language. `Bundle.preferredLocalizations` would say Hungarian there.
+    static func preferred(from identifiers: [String]) -> Language {
+        identifiers.lazy
+            .compactMap { Locale(identifier: $0).language.languageCode?.identifier }
+            .compactMap(Language.init)
+            .first ?? .ro
     }
 }
 
