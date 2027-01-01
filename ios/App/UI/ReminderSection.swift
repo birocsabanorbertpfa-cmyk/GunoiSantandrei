@@ -17,13 +17,14 @@ struct ReminderSection: View {
 
     var body: some View {
         Group {
-            Toggle(texts[.reminderSwitch], isOn: Binding(get: { isOn }, set: turn))
+            Toggle(texts[.reminderSwitch], isOn: Binding(get: { isOn }, set: { turn(on: $0) }))
                 .font(.callout)
                 .tint(Palette.accent)
             if isOn {
                 DatePicker(
                     texts[.reminderTime],
-                    selection: Binding(get: { Self.date(config.time) }, set: setTime),
+                    // Not `set: setTime`: that crashes the compiler of Xcode 26.6.
+                    selection: Binding(get: { Self.date(config.time) }, set: { setTime($0) }),
                     displayedComponents: .hourAndMinute
                 )
                 .font(.callout)

@@ -20,42 +20,17 @@ defaults:
     working-directory: ios
 
 jobs:
-  test:
-    name: ${{ matrix.suite }}
+  app:
     runs-on: macos-26
     timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [Tests, Screenshots/AppScreenshots, Screenshots/WidgetScreenshots]
-        include:
-          - suite: Screenshots/AppScreenshots
-            shots: screenshots-app
-          - suite: Screenshots/WidgetScreenshots
-            shots: screenshots-widget
-    env:
-      # xcodebuild hands this to the tests as SHOTS
-      TEST_RUNNER_SHOTS: ${{ github.workspace }}/ios/build/screenshots
     steps:
       - uses: actions/checkout@v7
       - run: brew install xcodegen && xcodegen generate
-      - name: Build and test
+      - name: Tests
         run: >
           xcodebuild test -quiet -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei
           -destination "platform=iOS Simulator,name=iPhone 17" -derivedDataPath build/derived
-          -parallel-testing-enabled NO -only-testing:"${{ matrix.suite }}"
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && matrix.shots }}
-        with:
-          name: ${{ matrix.shots }}
-          path: ios/build/screenshots
-
-  ipa:
-    runs-on: macos-26
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - run: brew install xcodegen && xcodegen generate
+          -only-testing:Tests
       - name: Build without signing
         run: >
           xcodebuild build -quiet -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei -configuration Release
@@ -73,3 +48,28 @@ jobs:
         with:
           name: gunoi-santandrei-unsigned-ipa
           path: ios/build/ipa/GunoiSantandrei.ipa
+
+  screenshots:
+    name: screenshots (${{ matrix.suite }})
+    runs-on: macos-26
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [AppScreenshots, WidgetScreenshots]
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen && xcodegen generate
+      - name: Use the app and take pictures
+        env:
+          # xcodebuild hands this to the tests as SHOTS
+          TEST_RUNNER_SHOTS: ${{ github.workspace }}/ios/build/screenshots
+        run: >
+          xcodebuild test -quiet -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei
+          -destination "platform=iOS Simulator,name=iPhone 17" -derivedDataPath build/derived
+          -parallel-testing-enabled NO -only-testing:Screenshots/${{ matrix.suite }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: screenshots-${{ matrix.suite }}
+          path: ios/build/screenshots
