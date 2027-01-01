@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Gunoi Sântandrei</string>
+    <!-- Locale used for day and month names; always matches the language of these strings. -->
+    <string name="lang" translatable="false">ro</string>
+    <string name="date_pattern">EEEE, d MMMM</string>
+    <string name="month_pattern">LLLL yyyy</string>
+
+    <string name="next_pickup">Următoarea ridicare</string>
+    <string name="today">Astăzi</string>
+    <string name="tomorrow">Mâine</string>
+    <!-- Not a plural: those follow the phone language, not ours. Pickups are weekly, so 20+ never shows. -->
+    <string name="in_days">Peste %d zile</string>
+
+    <string name="plastic">Plastic și metal</string>
+    <string name="plastic_container">sac galben</string>
+    <string name="paper">Hârtie și carton</string>
+    <string name="paper_container">sac albastru</string>
+    <string name="glass">Sticlă</string>
+    <string name="glass_container">pubelă verde</string>
+    <string name="textile">Textile</string>
+    <string name="textile_container">sac transparent</string>
+    <string name="residual">Deșeuri reziduale</string>
+    <string name="residual_container">pubelă neagră</string>
+
+    <string name="no_pickup">Nu se ridică nimic</string>
+    <string name="no_data_title">Calendarul %d nu este încă disponibil</string>
+    <string name="no_data_body">Verificați calendarul oficial. Aplicația îl preia automat după ce îl adăugăm.</string>
+    <string name="previous_month">Luna precedentă</string>
+    <string name="next_month">Luna următoare</string>
+    <string name="not_official">Aplicație independentă, nu aparține primăriei sau firmei de salubritate. Datele provin din calendarul oficial.</string>
+    <string name="official_calendar">Calendarul oficial</string>
+
+    <string name="settings">Setări</string>
+    <string name="back">Înapoi</string>
+    <string name="language">Limba</string>
+    <string name="language_auto">Automat</string>
+    <string name="waste_types">Ce înseamnă culorile</string>
+    <string name="about">Despre aplicație</string>
+    <string name="version">Versiunea %s</string>
+</resources>

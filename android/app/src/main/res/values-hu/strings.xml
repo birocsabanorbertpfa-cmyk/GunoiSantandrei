@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="lang" translatable="false" tools:ignore="Untranslatable">hu</string>
+    <string name="date_pattern">EEEE, MMMM d.</string>
+    <string name="month_pattern">yyyy. LLLL</string>
+
+    <string name="next_pickup">Következő szállítás</string>
+    <string name="today">Ma</string>
+    <string name="tomorrow">Holnap</string>
+    <string name="in_days">%d nap múlva</string>
+
+    <string name="plastic">Műanyag és fém</string>
+    <string name="plastic_container">sárga zsák</string>
+    <string name="paper">Papír és karton</string>
+    <string name="paper_container">kék zsák</string>
+    <string name="glass">Üveg</string>
+    <string name="glass_container">zöld kuka</string>
+    <string name="textile">Textil</string>
+    <string name="textile_container">átlátszó zsák</string>
+    <string name="residual">Vegyes hulladék</string>
+    <string name="residual_container">fekete kuka</string>
+
+    <string name="no_pickup">Nincs szállítás</string>
+    <string name="no_data_title">A %d-es naptár még nincs meg</string>
+    <string name="no_data_body">Nézd meg a hivatalos naptárt. Ha feltettük az újat, az app magától letölti.</string>
+    <string name="previous_month">Előző hónap</string>
+    <string name="next_month">Következő hónap</string>
+    <string name="not_official">Független app, nem a községházáé és nem a szemétszállító cégé. Az adatok a hivatalos naptárból vannak.</string>
+    <string name="official_calendar">Hivatalos naptár</string>
+
+    <string name="settings">Beállítások</string>
+    <string name="back">Vissza</string>
+    <string name="language">Nyelv</string>
+    <string name="language_auto">Automatikus</string>
+    <string name="waste_types">Mit jelentenek a színek</string>
+    <string name="about">Névjegy</string>
+    <string name="version">%s verzió</string>
+</resources>

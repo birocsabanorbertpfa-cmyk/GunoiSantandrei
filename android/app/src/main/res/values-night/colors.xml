@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#0F1513</color>
+    <color name="surface">#1B2421</color>
+    <color name="text">#E8F0EC</color>
+    <color name="text_soft">#A9B8B1</color>
+    <color name="line">#33403A</color>
+    <color name="accent">#6EE7B7</color>
+    <color name="on_accent">#06281E</color>
+    <color name="hero">#0B3B2E</color>
+    <color name="on_hero">#D1FAE5</color>
+
+    <color name="waste_plastic">#FFC02E</color>
+    <color name="on_waste_plastic">#1A1A1A</color>
+    <color name="waste_paper">#64B5F6</color>
+    <color name="on_waste_paper">#1A1A1A</color>
+    <color name="waste_glass">#66BB6A</color>
+    <color name="on_waste_glass">#1A1A1A</color>
+    <color name="waste_textile">#F48FB1</color>
+    <color name="on_waste_textile">#1A1A1A</color>
+    <color name="waste_residual">#BDBDBD</color>
+    <color name="on_waste_residual">#1A1A1A</color>
+</resources>

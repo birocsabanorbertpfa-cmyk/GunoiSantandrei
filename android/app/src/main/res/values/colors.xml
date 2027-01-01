@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every on_* / waste_* pair must stay above 4.5:1, see ContrastTest. Dark values: values-night. -->
+<resources>
+    <color name="background">#F4F7F5</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="text">#14201B</color>
+    <color name="text_soft">#56635D</color>
+    <color name="line">#E1E8E4</color>
+    <color name="accent">#047857</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="hero">#D1FAE5</color>
+    <color name="on_hero">#064E3B</color>
+
+    <color name="waste_plastic">#FFC02E</color>
+    <color name="on_waste_plastic">#1A1A1A</color>
+    <color name="waste_paper">#1565C0</color>
+    <color name="on_waste_paper">#FFFFFF</color>
+    <color name="waste_glass">#1B7A3D</color>
+    <color name="on_waste_glass">#FFFFFF</color>
+    <color name="waste_textile">#AD1457</color>
+    <color name="on_waste_textile">#FFFFFF</color>
+    <color name="waste_residual">#424242</color>
+    <color name="on_waste_residual">#FFFFFF</color>
+</resources>
