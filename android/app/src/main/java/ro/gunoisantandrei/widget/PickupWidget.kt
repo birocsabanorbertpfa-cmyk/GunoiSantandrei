@@ -1,11 +1,14 @@
 package ro.gunoisantandrei.widget
 
 import android.content.Context
+import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -13,6 +16,7 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
@@ -21,6 +25,7 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
+import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
@@ -33,7 +38,6 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
 import ro.gunoisantandrei.GunoiApp
 import ro.gunoisantandrei.MainActivity
 import ro.gunoisantandrei.R
@@ -89,7 +93,7 @@ private fun Content(context: Context, pickups: List<Pair<LocalDate, WasteType>>,
 
     when {
         pickups.isEmpty() -> Column(frame, verticalAlignment = Alignment.CenterVertically) {
-            Text(context.getString(R.string.no_data_title, yearWithoutData), style = boldText, maxLines = 3)
+            Text(context.getString(R.string.no_data_title, yearWithoutData), style = textStyle(15.sp, FontWeight.Bold), maxLines = 3)
         }
 
         size == PickupWidget.WIDE -> Row(frame, verticalAlignment = Alignment.CenterVertically) {
@@ -103,7 +107,7 @@ private fun Content(context: Context, pickups: List<Pair<LocalDate, WasteType>>,
             if (big) {
                 Text(
                     context.getString(R.string.next_pickup),
-                    style = plainText,
+                    style = textStyle(13.sp),
                     maxLines = 1,
                     modifier = GlanceModifier.padding(start = 4.dp, bottom = 4.dp),
                 )
@@ -129,16 +133,28 @@ private fun Pickup(
         Image(ImageProvider(type.look.tile), contentDescription = null, modifier = GlanceModifier.size(if (big) 52.dp else 40.dp))
         Spacer(GlanceModifier.width(10.dp))
         Column {
-            Text(title, style = if (big) boldText.copy(fontSize = 18.sp) else boldText, maxLines = 1)
+            Text(title, style = textStyle(if (big) 18.sp else 15.sp, FontWeight.Bold), maxLines = 1)
             Text(
                 context.getString(type.look.name),
-                style = if (big) plainText.copy(fontSize = 15.sp) else plainText,
+                style = textStyle(if (big) 15.sp else 13.sp),
                 maxLines = 1,
             )
         }
     }
 }
 
-private val boldText =
-    TextStyle(color = ColorProvider(R.color.on_hero), fontSize = 15.sp, fontWeight = FontWeight.Bold)
-private val plainText = TextStyle(color = ColorProvider(R.color.on_hero), fontSize = 13.sp)
+@Composable
+private fun textStyle(size: TextUnit, weight: FontWeight = FontWeight.Normal): TextStyle {
+    val context = LocalContext.current
+    val color = remember { ColorProvider(day = context.onHero(night = false), night = context.onHero(night = true)) }
+    return TextStyle(color = color, fontSize = size, fontWeight = weight)
+}
+
+/** Both colors go into the widget, so it follows dark mode without a redraw. */
+private fun Context.onHero(night: Boolean): Color {
+    val mode = if (night) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+    val config = Configuration(resources.configuration).apply {
+        uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or mode
+    }
+    return Color(createConfigurationContext(config).getColor(R.color.on_hero))
+}
