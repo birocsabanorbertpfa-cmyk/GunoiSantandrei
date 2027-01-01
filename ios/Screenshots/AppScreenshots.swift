@@ -67,45 +67,42 @@ final class AppScreenshots: XCTestCase {
         try Camera.shoot("no-data-hu-light")
     }
 
-    /// Refuses first, then allows. The app believes it is the evening before the last known pickup,
-    /// so both notifications are due at once.
+    /// Refuses first, then allows in the phone's settings, the way the app offers it. The app believes it
+    /// is the evening before the last known pickup, so both notifications are due at once.
     func testNotification() throws {
-        let app = XCUIApplication()
-        app.resetAuthorizationStatus(for: .userNotifications)
-        _ = launch("hu", now: "2027-12-29T18:00:00Z")
+        let app = launch("hu", now: "2027-12-29T18:00:00Z")
         openSettings(app)
         let reminder = app.switches.firstMatch
         XCTAssertTrue(reminder.waitForExistence(timeout: 10))
         XCTAssertEqual(reminder.value as? String, "0")
 
         turn(reminder)
-        let allow = phone.alerts.buttons["Allow"]
-        XCTAssertTrue(allow.waitForExistence(timeout: 10))
+        let refuse = phone.alerts.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch
+        XCTAssertTrue(refuse.waitForExistence(timeout: 10))
         try Camera.shoot("notification-permission")
-        allow.tap()
+        refuse.tap()
+        let wayOut = app.buttons["Telefon beállításai"]
+        XCTAssertTrue(wayOut.waitForExistence(timeout: 5))
+        XCTAssertEqual(reminder.value as? String, "0")
+        try Camera.shoot("notification-refused-hu")
 
+        wayOut.tap()
+        let preferences = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        let allow = preferences.switches.firstMatch
+        XCTAssertTrue(allow.waitForExistence(timeout: 20))
+        turn(allow)
+        try Camera.shoot("notification-phone-settings")
+
+        app.activate()
+        XCTAssertTrue(wayOut.waitForNonExistence(timeout: 10))
+        turn(reminder)
         let shown = phone.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS 'Csütörtök, december 30. · fekete kuka'")
         ).firstMatch
         XCTAssertTrue(shown.waitForExistence(timeout: 10))
         try Camera.shoot("notification-hu")
         XCTAssertTrue(app.datePickers.firstMatch.waitForExistence(timeout: 5))
-    }
-
-    func testRefusedNotificationShowsTheWayToTheSettings() throws {
-        let app = XCUIApplication()
-        app.resetAuthorizationStatus(for: .userNotifications)
-        _ = launch("hu")
-        openSettings(app)
-        let reminder = app.switches.firstMatch
-        XCTAssertTrue(reminder.waitForExistence(timeout: 10))
-        turn(reminder)
-        let refuse = phone.alerts.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch
-        XCTAssertTrue(refuse.waitForExistence(timeout: 10))
-        refuse.tap()
-        XCTAssertTrue(app.buttons["Telefon beállításai"].waitForExistence(timeout: 5))
-        XCTAssertEqual(reminder.value as? String, "0")
-        try Camera.shoot("notification-refused-hu")
+        XCTAssertEqual(reminder.value as? String, "1")
     }
 
     /// A tap in the middle of the row does not reach the switch itself.

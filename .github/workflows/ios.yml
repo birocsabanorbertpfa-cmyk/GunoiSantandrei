@@ -26,6 +26,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: brew install xcodegen && xcodegen generate
+      # A fresh runner sometimes needs a moment before it knows its simulators.
+      - run: for i in {1..20}; do xcrun simctl list devices available | grep -q "iPhone 17 (" && break; sleep 5; done
       - name: Tests
         run: >
           xcodebuild test -quiet -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei
@@ -60,6 +62,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: brew install xcodegen && xcodegen generate
+      # A fresh runner sometimes needs a moment before it knows its simulators.
+      - run: for i in {1..20}; do xcrun simctl list devices available | grep -q "iPhone 17 (" && break; sleep 5; done
       - name: Use the app and take pictures
         env:
           # xcodebuild hands this to the tests as SHOTS
