@@ -38,4 +38,11 @@
     <string name="waste_types">Ce înseamnă culorile</string>
     <string name="about">Despre aplicație</string>
     <string name="version">Versiunea %s</string>
+    <string name="reminder">Notificare</string>
+    <string name="reminder_switch">Anunță-mă cu o seară înainte</string>
+    <string name="reminder_time">Ora</string>
+    <string name="reminder_blocked">Notificările sunt blocate pentru această aplicație. Permiteți-le din setările telefonului.</string>
+    <string name="open_phone_settings">Setările telefonului</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Anulează</string>
 </resources>

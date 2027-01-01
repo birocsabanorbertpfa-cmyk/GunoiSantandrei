@@ -27,6 +27,11 @@ fun GunoiTheme(content: @Composable () -> Unit) {
             onBackground = colorResource(R.color.text),
             surface = colorResource(R.color.surface),
             onSurface = colorResource(R.color.text),
+            // Dialogs, the time picker and the switch track use these.
+            surfaceContainerHigh = colorResource(R.color.surface),
+            surfaceContainerHighest = colorResource(R.color.line),
+            tertiaryContainer = colorResource(R.color.hero),
+            onTertiaryContainer = colorResource(R.color.on_hero),
             onSurfaceVariant = colorResource(R.color.text_soft),
             outline = colorResource(R.color.text_soft),
             outlineVariant = colorResource(R.color.line),

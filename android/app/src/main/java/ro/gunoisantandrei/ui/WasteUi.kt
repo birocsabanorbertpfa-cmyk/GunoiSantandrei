@@ -1,5 +1,6 @@
 package ro.gunoisantandrei.ui
 
+import android.content.Context
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -74,6 +75,10 @@ fun stringsLocale(): Locale = Locale.forLanguageTag(stringResource(R.string.lang
 
 @Composable
 fun LocalDate.text(): String = formatted(stringResource(R.string.date_pattern), stringsLocale())
+
+/** Same text outside Compose, for notifications and the widget. */
+fun LocalDate.text(context: Context): String =
+    formatted(context.getString(R.string.date_pattern), Locale.forLanguageTag(context.getString(R.string.lang)))
 
 @Composable
 fun YearMonth.text(): String {

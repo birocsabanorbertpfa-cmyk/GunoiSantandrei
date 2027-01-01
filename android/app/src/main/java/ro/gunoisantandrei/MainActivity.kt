@@ -19,14 +19,17 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val store = (application as GunoiApp).store
+        val app = application as GunoiApp
         setContent {
-            val calendar by store.calendar.collectAsStateWithLifecycle()
+            val calendar by app.store.calendar.collectAsStateWithLifecycle()
             val today = rememberToday()
             var settingsOpen by rememberSaveable { mutableStateOf(false) }
             GunoiTheme {
                 if (settingsOpen) {
+                    val reminder by app.reminderPrefs.config.collectAsStateWithLifecycle()
                     SettingsScreen(
+                        reminder = reminder,
+                        onReminderChange = app.reminderPrefs::save,
                         officialCalendar = calendar.sources[today.year] ?: OFFICIAL_PAGE,
                         onBack = { settingsOpen = false },
                     )

@@ -35,4 +35,11 @@
     <string name="waste_types">Mit jelentenek a színek</string>
     <string name="about">Névjegy</string>
     <string name="version">%s verzió</string>
+    <string name="reminder">Értesítés</string>
+    <string name="reminder_switch">Szóljon előző este</string>
+    <string name="reminder_time">Időpont</string>
+    <string name="reminder_blocked">Ennél az appnál le van tiltva az értesítés. A telefon beállításaiban engedélyezheted.</string>
+    <string name="open_phone_settings">Telefon beállításai</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Mégse</string>
 </resources>

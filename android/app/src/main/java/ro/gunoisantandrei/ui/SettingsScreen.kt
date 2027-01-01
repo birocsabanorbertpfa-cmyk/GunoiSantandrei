@@ -32,9 +32,15 @@ import androidx.core.os.LocaleListCompat
 import ro.gunoisantandrei.BuildConfig
 import ro.gunoisantandrei.R
 import ro.gunoisantandrei.domain.WasteType
+import ro.gunoisantandrei.reminder.ReminderConfig
 
 @Composable
-fun SettingsScreen(officialCalendar: String, onBack: () -> Unit) {
+fun SettingsScreen(
+    reminder: ReminderConfig,
+    onReminderChange: (ReminderConfig) -> Unit,
+    officialCalendar: String,
+    onBack: () -> Unit,
+) {
     BackHandler(onBack = onBack)
     Screen(
         title = stringResource(R.string.settings),
@@ -44,6 +50,7 @@ fun SettingsScreen(officialCalendar: String, onBack: () -> Unit) {
             }
         },
     ) {
+        Section(R.string.reminder) { ReminderSection(reminder, onReminderChange) }
         Section(R.string.language) { LanguagePicker() }
         Section(R.string.waste_types) { WasteType.entries.forEach { WasteRow(it) } }
         Section(R.string.about) { About(officialCalendar) }
