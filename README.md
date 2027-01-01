@@ -1,7 +1,7 @@
 # Gunoi Sântandrei
 
 Android app that shows when each kind of household waste is picked up in Sântandrei (Bihor, Romania).
-No account, no ads, no tracking. Works offline. Romanian and Hungarian, light and dark mode.
+Home screen widget and an evening-before reminder. No account, no ads, no tracking. Works offline. Romanian and Hungarian, light and dark mode.
 
 This is not an official app of the town hall or of the waste company.
 Dates come from the [official 2027 calendar](https://rervest.ro/wp-content/uploads/2026/12/3700-Santandrei-2027.pdf).
@@ -11,7 +11,7 @@ Dates come from the [official 2027 calendar](https://rervest.ro/wp-content/uploa
 ## Layout
 
 - `naptar/naptar.json` – the pickup dates, the single source for every platform
-- `android/` – native app: Kotlin, Jetpack Compose, WorkManager
+- `android/` – native app: Kotlin, Jetpack Compose, Glance, WorkManager
 - `ios/` – planned
 
 ## The calendar file

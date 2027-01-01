@@ -4,6 +4,7 @@
     <!-- Locale used for day and month names; always matches the language of these strings. -->
     <string name="lang" translatable="false">ro</string>
     <string name="date_pattern">EEEE, d MMMM</string>
+    <string name="short_date_pattern">EEE, d MMM</string>
     <string name="month_pattern">LLLL yyyy</string>
 
     <string name="next_pickup">Următoarea ridicare</string>
@@ -45,4 +46,8 @@
     <string name="open_phone_settings">Setările telefonului</string>
     <string name="ok">OK</string>
     <string name="cancel">Anulează</string>
+    <string name="widget">Widget</string>
+    <string name="widget_description">Următoarea ridicare direct pe ecranul principal.</string>
+    <string name="widget_add">Adaugă pe ecranul principal</string>
+    <string name="write_to_me">Scrie-mi</string>
 </resources>

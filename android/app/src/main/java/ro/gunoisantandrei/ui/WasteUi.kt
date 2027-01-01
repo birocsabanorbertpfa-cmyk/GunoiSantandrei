@@ -27,6 +27,8 @@ class WasteLook(
     @param:StringRes val name: Int,
     @param:StringRes val container: Int,
     @param:DrawableRes val icon: Int,
+    /** Icon and colored tile in one drawable, for the widget. */
+    @param:DrawableRes val tile: Int,
     @param:ColorRes val color: Int,
     @param:ColorRes val onColor: Int,
 )
@@ -34,23 +36,23 @@ class WasteLook(
 val WasteType.look: WasteLook
     get() = when (this) {
         WasteType.PLASTIC -> WasteLook(
-            R.string.plastic, R.string.plastic_container, R.drawable.ic_plastic,
+            R.string.plastic, R.string.plastic_container, R.drawable.ic_plastic, R.drawable.tile_plastic,
             R.color.waste_plastic, R.color.on_waste_plastic,
         )
         WasteType.PAPER -> WasteLook(
-            R.string.paper, R.string.paper_container, R.drawable.ic_paper,
+            R.string.paper, R.string.paper_container, R.drawable.ic_paper, R.drawable.tile_paper,
             R.color.waste_paper, R.color.on_waste_paper,
         )
         WasteType.GLASS -> WasteLook(
-            R.string.glass, R.string.glass_container, R.drawable.ic_glass,
+            R.string.glass, R.string.glass_container, R.drawable.ic_glass, R.drawable.tile_glass,
             R.color.waste_glass, R.color.on_waste_glass,
         )
         WasteType.TEXTILE -> WasteLook(
-            R.string.textile, R.string.textile_container, R.drawable.ic_textile,
+            R.string.textile, R.string.textile_container, R.drawable.ic_textile, R.drawable.tile_textile,
             R.color.waste_textile, R.color.on_waste_textile,
         )
         WasteType.RESIDUAL -> WasteLook(
-            R.string.residual, R.string.residual_container, R.drawable.ic_residual,
+            R.string.residual, R.string.residual_container, R.drawable.ic_residual, R.drawable.tile_residual,
             R.color.waste_residual, R.color.on_waste_residual,
         )
     }
@@ -77,8 +79,13 @@ fun stringsLocale(): Locale = Locale.forLanguageTag(stringResource(R.string.lang
 fun LocalDate.text(): String = formatted(stringResource(R.string.date_pattern), stringsLocale())
 
 /** Same text outside Compose, for notifications and the widget. */
-fun LocalDate.text(context: Context): String =
-    formatted(context.getString(R.string.date_pattern), Locale.forLanguageTag(context.getString(R.string.lang)))
+fun LocalDate.text(context: Context): String = formatted(context, R.string.date_pattern)
+
+/** Like "Mie, 6 ian.", for small widgets. */
+fun LocalDate.shortText(context: Context): String = formatted(context, R.string.short_date_pattern)
+
+private fun LocalDate.formatted(context: Context, @StringRes pattern: Int): String =
+    formatted(context.getString(pattern), Locale.forLanguageTag(context.getString(R.string.lang)))
 
 @Composable
 fun YearMonth.text(): String {

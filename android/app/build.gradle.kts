@@ -15,14 +15,17 @@ android {
         applicationId = "ro.gunoisantandrei"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = 3
+        versionName = "0.3"
         buildConfigField(
             "String",
             "CALENDAR_URL",
             "\"https://raw.githubusercontent.com/birocsabanorbertpfa-cmyk/GunoiSantandrei/main/naptar/naptar.json\"",
         )
     }
+
+    // Shown in Settings under "Write to me"; the row is hidden while this is empty.
+    defaultConfig.buildConfigField("String", "CONTACT_EMAIL", "\"\"")
 
     androidResources {
         @Suppress("UnstableApiUsage")
@@ -70,6 +73,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.glance.appwidget)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)

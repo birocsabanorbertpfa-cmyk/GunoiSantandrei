@@ -1,5 +1,6 @@
 package ro.gunoisantandrei.ui
 
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.clickable
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -19,8 +21,10 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -33,6 +37,7 @@ import ro.gunoisantandrei.BuildConfig
 import ro.gunoisantandrei.R
 import ro.gunoisantandrei.domain.WasteType
 import ro.gunoisantandrei.reminder.ReminderConfig
+import ro.gunoisantandrei.widget.WidgetUpdater
 
 @Composable
 fun SettingsScreen(
@@ -51,6 +56,15 @@ fun SettingsScreen(
         },
     ) {
         Section(R.string.reminder) { ReminderSection(reminder, onReminderChange) }
+        val context = LocalContext.current
+        if (remember { WidgetUpdater.canPin(context) }) {
+            Section(R.string.widget) {
+                Text(stringResource(R.string.widget_description), style = MaterialTheme.typography.bodyMedium)
+                FilledTonalButton(onClick = { WidgetUpdater.pin(context) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.widget_add))
+                }
+            }
+        }
         Section(R.string.language) { LanguagePicker() }
         Section(R.string.waste_types) { WasteType.entries.forEach { WasteRow(it) } }
         Section(R.string.about) { About(officialCalendar) }
@@ -116,19 +130,37 @@ private fun WasteRow(type: WasteType) {
 private fun About(officialCalendar: String) {
     val uriHandler = LocalUriHandler.current
     Text(stringResource(R.string.not_official), style = MaterialTheme.typography.bodyMedium)
+    LinkRow(stringResource(R.string.official_calendar)) { uriHandler.openUri(officialCalendar) }
+    if (BuildConfig.CONTACT_EMAIL.isNotEmpty()) {
+        // The address is on screen too, so it can be used on a phone without an e-mail app.
+        LinkRow(stringResource(R.string.write_to_me), BuildConfig.CONTACT_EMAIL) {
+            val subject = Uri.encode("Gunoi Sântandrei ${BuildConfig.VERSION_NAME}")
+            runCatching { uriHandler.openUri("mailto:${BuildConfig.CONTACT_EMAIL}?subject=$subject") }
+        }
+    }
+    Text(
+        stringResource(R.string.version, BuildConfig.VERSION_NAME),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun LinkRow(title: String, subtitle: String? = null, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { uriHandler.openUri(officialCalendar) }
-            .heightIn(min = 48.dp),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 48.dp),
     ) {
-        Text(
-            stringResource(R.string.official_calendar),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f),
-        )
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
+            if (subtitle != null) {
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Icon(
             painterResource(R.drawable.ic_open),
             contentDescription = null,
@@ -136,9 +168,4 @@ private fun About(officialCalendar: String) {
             modifier = Modifier.size(20.dp),
         )
     }
-    Text(
-        stringResource(R.string.version, BuildConfig.VERSION_NAME),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
