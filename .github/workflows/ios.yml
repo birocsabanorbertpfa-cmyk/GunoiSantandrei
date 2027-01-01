@@ -1,0 +1,78 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+    paths: ["ios/**", "naptar/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["ios/**", "naptar/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: ios
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      PHONE: platform=iOS Simulator,name=iPhone 17
+      # xcodebuild hands this to the tests as SHOTS
+      TEST_RUNNER_SHOTS: ${{ github.workspace }}/ios/build/screenshots
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen && xcodegen generate
+      - name: Build
+        run: >
+          set -o pipefail;
+          xcodebuild build-for-testing -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei
+          -destination "$PHONE" -derivedDataPath build/derived | xcbeautify --renderer github-actions
+      - name: Tests
+        run: >
+          set -o pipefail;
+          xcodebuild test-without-building -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei
+          -destination "$PHONE" -derivedDataPath build/derived -only-testing:Tests | xcbeautify --renderer github-actions
+      - name: Screens
+        run: >
+          set -o pipefail;
+          xcodebuild test-without-building -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei
+          -destination "$PHONE" -derivedDataPath build/derived -parallel-testing-enabled NO
+          -only-testing:Screenshots | xcbeautify --renderer github-actions
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: screenshots
+          path: ios/build/screenshots
+
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen && xcodegen generate
+      - name: Build without signing
+        run: >
+          set -o pipefail;
+          xcodebuild build -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei -configuration Release
+          -destination "generic/platform=iOS" -derivedDataPath build/derived
+          CODE_SIGNING_ALLOWED=NO | xcbeautify --renderer github-actions
+      - name: Pack the IPA
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/derived/Build/Products/Release-iphoneos/GunoiSantandrei.app build/ipa/Payload/
+          cd build/ipa
+          test -f Payload/GunoiSantandrei.app/naptar.json
+          test -f Payload/GunoiSantandrei.app/PlugIns/GunoiWidget.appex/naptar.json
+          zip -qry GunoiSantandrei.ipa Payload
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gunoi-santandrei-unsigned-ipa
+          path: ios/build/ipa/GunoiSantandrei.ipa
