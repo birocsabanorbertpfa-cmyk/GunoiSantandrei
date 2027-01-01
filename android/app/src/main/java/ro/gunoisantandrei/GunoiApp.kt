@@ -8,6 +8,7 @@ import ro.gunoisantandrei.data.CalendarStore
 import ro.gunoisantandrei.data.RefreshWorker
 import ro.gunoisantandrei.reminder.ReminderPrefs
 import ro.gunoisantandrei.reminder.Reminders
+import ro.gunoisantandrei.widget.WidgetUpdater
 import java.io.File
 
 class GunoiApp : Application() {
@@ -30,6 +31,7 @@ class GunoiApp : Application() {
         MainScope().launch {
             combine(store.calendar, reminderPrefs.config) { _, _ -> }.collect { reminders.schedule() }
         }
+        MainScope().launch { store.calendar.collect { WidgetUpdater.refresh(this@GunoiApp) } }
         RefreshWorker.schedule(this)
     }
 }

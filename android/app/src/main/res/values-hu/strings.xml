@@ -2,6 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="lang" translatable="false" tools:ignore="Untranslatable">hu</string>
     <string name="date_pattern">EEEE, MMMM d.</string>
+    <string name="short_date_pattern">EEE, MMM d.</string>
     <string name="month_pattern">yyyy. LLLL</string>
 
     <string name="next_pickup">Következő szállítás</string>
@@ -42,4 +43,8 @@
     <string name="open_phone_settings">Telefon beállításai</string>
     <string name="ok">OK</string>
     <string name="cancel">Mégse</string>
+    <string name="widget">Widget</string>
+    <string name="widget_description">A következő szállítás a kezdőképernyőn.</string>
+    <string name="widget_add">Kiteszem a kezdőképernyőre</string>
+    <string name="write_to_me">Írj nekem</string>
 </resources>
