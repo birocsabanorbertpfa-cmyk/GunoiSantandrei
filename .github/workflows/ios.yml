@@ -21,35 +21,35 @@ defaults:
 
 jobs:
   test:
+    name: ${{ matrix.suite }}
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [Tests, Screenshots/AppScreenshots, Screenshots/WidgetScreenshots]
+        include:
+          - suite: Screenshots/AppScreenshots
+            shots: screenshots-app
+          - suite: Screenshots/WidgetScreenshots
+            shots: screenshots-widget
     env:
-      PHONE: platform=iOS Simulator,name=iPhone 17
       # xcodebuild hands this to the tests as SHOTS
       TEST_RUNNER_SHOTS: ${{ github.workspace }}/ios/build/screenshots
     steps:
       - uses: actions/checkout@v7
       - run: brew install xcodegen && xcodegen generate
-      - name: Build
+      - name: Build and test
         run: >
           set -o pipefail;
-          xcodebuild build-for-testing -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei
-          -destination "$PHONE" -derivedDataPath build/derived | xcbeautify --renderer github-actions
-      - name: Tests
-        run: >
-          set -o pipefail;
-          xcodebuild test-without-building -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei
-          -destination "$PHONE" -derivedDataPath build/derived -only-testing:Tests | xcbeautify --renderer github-actions
-      - name: Screens
-        run: >
-          set -o pipefail;
-          xcodebuild test-without-building -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei
-          -destination "$PHONE" -derivedDataPath build/derived -parallel-testing-enabled NO
-          -only-testing:Screenshots | xcbeautify --renderer github-actions
+          xcodebuild test -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei
+          -destination "platform=iOS Simulator,name=iPhone 17" -derivedDataPath build/derived
+          -parallel-testing-enabled NO -only-testing:"${{ matrix.suite }}"
+          | xcbeautify --renderer github-actions
       - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.shots }}
         with:
-          name: screenshots
+          name: ${{ matrix.shots }}
           path: ios/build/screenshots
 
   ipa:
