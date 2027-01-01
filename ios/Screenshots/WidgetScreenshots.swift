@@ -12,7 +12,7 @@ final class WidgetScreenshots: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons.firstMatch.waitForExistence(timeout: 20))
         XCUIDevice.shared.press(.home)
-        Thread.sleep(forTimeInterval: 1)
+        try await Task.sleep(for: .seconds(1))
     }
 
     override func tearDown() async throws {
