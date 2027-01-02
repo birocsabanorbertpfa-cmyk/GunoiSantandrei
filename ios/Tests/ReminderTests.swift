@@ -145,6 +145,10 @@ final class ReminderTests: XCTestCase {
             [moment("2027-01-02 19:30").addingTimeInterval(10)]
                 + ["20:00", "21:00", "22:00"].map { moment("2027-01-02 " + $0) }
         )
+        // With the one about the missing calendar, even on a day full of samples. iOS keeps 64.
+        XCTAssertLessThanOrEqual(
+            Reminders.limit + 1 + Reminders.sampleTimes(now: moment("2027-01-02 00:00")).count, 64
+        )
         XCTAssertEqual(Texts(.hu).time(moment("2027-07-05 19:05")), "19:05")
     }
 

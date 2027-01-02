@@ -50,8 +50,11 @@ final class WidgetScreenshots: XCTestCase {
             NSPredicate(format: "label CONTAINS 'Gunoi' AND value CONTAINS 'Widget'")
         ).firstMatch
         let before = widget.screenshot().pngRepresentation
+        let edit = phone.buttons["Edit Widget"]
         widget.press(forDuration: 1.5)
-        tap(phone.buttons["Edit Widget"])
+        // Now and then the simulator misses a long press.
+        if !edit.waitForExistence(timeout: 5) { widget.press(forDuration: 2) }
+        tap(edit)
         let language = phone.switches.firstMatch
         XCTAssertTrue(language.waitForExistence(timeout: 20))
         language.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
@@ -73,9 +76,7 @@ final class WidgetScreenshots: XCTestCase {
         icon.press(forDuration: 1.5)
         wait(2)
         try Camera.shoot("widget-from-icon-menu")
-        try Camera.dump(phone, "widget-from-icon-menu")
-        let size = phone.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'medium'")).firstMatch
-        if size.waitForExistence(timeout: 3) { size.tap() }
+        tap(phone.buttons["Medium-sized widget"])
         wait(8)
         try Camera.shoot("widget-from-icon")
         XCUIDevice.shared.press(.home)

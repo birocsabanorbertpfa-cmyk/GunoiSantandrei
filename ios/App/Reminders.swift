@@ -6,7 +6,12 @@ import UserNotifications
 @MainActor
 final class Reminders {
     /// iOS keeps 64 waiting notifications per app. Two or so a week, that is more than half a year ahead.
-    static let limit = 60
+    /// Above 64 it drops the earliest ones, so the samples need room.
+    #if DEBUG || TRYOUT
+    nonisolated static let limit = 40
+    #else
+    nonisolated static let limit = 60
+    #endif
 
     private let store: CalendarStore
     private let settings: Settings
@@ -121,6 +126,7 @@ extension Reminders {
     /// One in ten seconds, then one every full hour until 22:00 today, made and timed the same way as the real ones.
     /// Returns when iOS will show the next real one, asked from iOS itself.
     func sendSamples(texts: Texts) async -> Date? {
+        await lastRun?.value
         let today = Day(at: Clock.now), days = store.calendar.days
         if let day = days.first(where: { $0.date > today }) ?? days.last {
             let now = Date()
@@ -128,10 +134,12 @@ extension Reminders {
                 try? await center.add(Self.sample(index, Reminder(at: at, day: day), texts: texts, now: now))
             }
         }
-        return await center.pendingNotificationRequests()
+        let next = await center.pendingNotificationRequests()
             .filter { $0.identifier.hasPrefix(Self.pickupPrefix) }
             .compactMap { ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() }
             .min()
+        assert(next == settings.reminderLog.planned.values.filter { $0 > .now }.min(), "a real one was lost")
+        return next
     }
 
     nonisolated static func sampleTimes(now: Date) -> [Date] {
