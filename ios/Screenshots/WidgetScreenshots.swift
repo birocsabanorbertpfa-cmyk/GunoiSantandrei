@@ -51,12 +51,22 @@ final class WidgetScreenshots: XCTestCase {
         Thread.sleep(forTimeInterval: 2)
         try Camera.dump(phone, "lock-2")
         tap(phone.buttons["Customize"])
-        Thread.sleep(forTimeInterval: 3)
-        try Camera.dump(phone, "lock-3")
+        let editor = XCUIApplication(bundleIdentifier: "com.apple.PosterBoard")
+        Thread.sleep(forTimeInterval: 8)
+        try Camera.dump(editor, "lock-3")
+        let add = editor.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS[c] 'widget'")
+        ).firstMatch
+        if add.exists { add.tap() } else {
+            phone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.28)).tap()
+        }
+        Thread.sleep(forTimeInterval: 5)
+        try Camera.dump(editor, "lock-4")
+        try Camera.dump(phone, "lock-4-springboard")
     }
 
     private func tap(_ element: XCUIElement, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "\(element)", line: line)
+        XCTAssertTrue(element.waitForExistence(timeout: 10), "line \(line): \(element)", line: line)
         element.tap()
     }
 }

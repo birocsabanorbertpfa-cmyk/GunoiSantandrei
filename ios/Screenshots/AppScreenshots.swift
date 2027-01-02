@@ -3,13 +3,18 @@ import XCTest
 @MainActor
 final class AppScreenshots: XCTestCase {
     private let phone = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    private let preferences = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
 
     override func setUp() async throws {
         continueAfterFailure = false
     }
 
     override func tearDown() async throws {
-        try Camera.dump(phone, "app-last-state")
+        if testRun?.hasSucceeded == false {
+            try Camera.dump(XCUIApplication(), "failed-app")
+            try Camera.dump(preferences, "failed-phone-settings")
+            try Camera.dump(phone, "failed-springboard")
+        }
     }
 
     private func launch(_ language: String, now: String = "2027-01-02T10:00:00Z") -> XCUIApplication {
@@ -27,10 +32,10 @@ final class AppScreenshots: XCTestCase {
     func testScreens() throws {
         for language in ["ro", "hu"] {
             let app = launch(language)
-            XCTAssertTrue(app.buttons["2027-01-06"].waitForExistence(timeout: 20))
+            expect(app.buttons["2027-01-06"], 20)
             try Camera.shoot("home-\(language)")
             openSettings(app)
-            XCTAssertTrue(app.switches.firstMatch.waitForExistence(timeout: 10))
+            expect(app.switches.firstMatch, 10)
             try Camera.shoot("settings-\(language)")
         }
     }
@@ -38,7 +43,7 @@ final class AppScreenshots: XCTestCase {
     func testCalendarTurnsAndTellsTheDay() throws {
         let app = launch("hu")
         let next = app.buttons["Következő hónap"]
-        XCTAssertTrue(next.waitForExistence(timeout: 20))
+        expect(next, 20)
         XCTAssertFalse(app.buttons["Előző hónap"].isEnabled)
 
         app.buttons["2027-01-13"].tap()
@@ -48,18 +53,20 @@ final class AppScreenshots: XCTestCase {
         ).firstMatch.exists)
         try Camera.shoot("day-hu")
 
-        app.buttons["2027-01-14"].swipeLeft()
-        XCTAssertTrue(app.staticTexts["2027. február"].waitForExistence(timeout: 5))
+        let right = app.buttons["2027-01-17"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let left = app.buttons["2027-01-11"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        right.press(forDuration: 0.05, thenDragTo: left)
+        expect(app.staticTexts["2027. február"], 5)
         next.tap(); next.tap(); next.tap()
-        XCTAssertTrue(app.staticTexts["2027. május"].waitForExistence(timeout: 5))
+        expect(app.staticTexts["2027. május"], 5)
         try Camera.shoot("month-of-six-weeks-hu")
     }
 
     func testEndOfTheKnownCalendar() throws {
         let app = launch("hu", now: "2027-12-31T10:00:00Z")
-        XCTAssertTrue(app.staticTexts["A 2028-es naptár még nincs meg"].waitForExistence(timeout: 20))
+        expect(app.staticTexts["A 2028-es naptár még nincs meg"], 20)
         app.buttons["Következő hónap"].tap()
-        XCTAssertTrue(app.staticTexts["2028. január"].waitForExistence(timeout: 5))
+        expect(app.staticTexts["2028. január"], 5)
         XCTAssertFalse(app.buttons["Következő hónap"].isEnabled)
         try Camera.shoot("no-data-hu")
     }
@@ -70,25 +77,24 @@ final class AppScreenshots: XCTestCase {
         let app = launch("hu", now: "2027-12-29T18:00:00Z")
         openSettings(app)
         let reminder = app.switches.firstMatch
-        XCTAssertTrue(reminder.waitForExistence(timeout: 10))
+        expect(reminder, 10)
         XCTAssertEqual(reminder.value as? String, "0")
 
         turn(reminder)
         let refuse = phone.alerts.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch
-        XCTAssertTrue(refuse.waitForExistence(timeout: 10))
+        expect(refuse, 10)
         try Camera.shoot("notification-permission")
         refuse.tap()
         let wayOut = app.buttons["Telefon beállításai"]
-        XCTAssertTrue(wayOut.waitForExistence(timeout: 5))
+        expect(wayOut, 5)
         XCTAssertEqual(reminder.value as? String, "0")
         try Camera.shoot("notification-refused-hu")
 
         wayOut.tap()
-        let preferences = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         let allow = preferences.switches.firstMatch
-        defer { try? Camera.dump(preferences, "notification-phone-settings") }
-        XCTAssertTrue(allow.waitForExistence(timeout: 20))
+        expect(allow, 20)
         turn(allow)
+        try Camera.shoot("notification-phone-settings")
 
         app.activate()
         XCTAssertTrue(wayOut.waitForNonExistence(timeout: 10))
@@ -96,10 +102,14 @@ final class AppScreenshots: XCTestCase {
         let shown = phone.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS 'Csütörtök, december 30. · fekete kuka'")
         ).firstMatch
-        XCTAssertTrue(shown.waitForExistence(timeout: 10))
+        expect(shown, 10)
         try Camera.shoot("notification-hu")
-        XCTAssertTrue(app.datePickers.firstMatch.waitForExistence(timeout: 5))
+        expect(app.datePickers.firstMatch, 5)
         XCTAssertEqual(reminder.value as? String, "1")
+    }
+
+    private func expect(_ element: XCUIElement, _ seconds: TimeInterval, line: UInt = #line) {
+        XCTAssertTrue(element.waitForExistence(timeout: seconds), "line \(line): \(element)", line: line)
     }
 
     /// A tap in the middle of the row does not reach the switch itself.
