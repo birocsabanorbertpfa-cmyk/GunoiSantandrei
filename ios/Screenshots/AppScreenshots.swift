@@ -10,7 +10,7 @@ final class AppScreenshots: XCTestCase {
     }
 
     override func tearDown() async throws {
-        if testRun?.hasSucceeded == false {
+        if testRun?.totalFailureCount != 0 {
             try Camera.dump(XCUIApplication(), "failed-app")
             try Camera.dump(preferences, "failed-phone-settings")
             try Camera.dump(phone, "failed-springboard")
@@ -91,6 +91,8 @@ final class AppScreenshots: XCTestCase {
         try Camera.shoot("notification-refused-hu")
 
         wayOut.tap()
+        Thread.sleep(forTimeInterval: 5)
+        try Camera.dump(preferences, "notification-phone-settings-1")
         let allow = preferences.switches.firstMatch
         expect(allow, 20)
         turn(allow)

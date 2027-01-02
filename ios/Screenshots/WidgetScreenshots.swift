@@ -46,23 +46,18 @@ final class WidgetScreenshots: XCTestCase {
         Thread.sleep(forTimeInterval: 2)
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 2)
-        try Camera.dump(phone, "lock-1")
         phone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 2)
-        Thread.sleep(forTimeInterval: 2)
-        try Camera.dump(phone, "lock-2")
         tap(phone.buttons["Customize"])
+
         let editor = XCUIApplication(bundleIdentifier: "com.apple.PosterBoard")
-        Thread.sleep(forTimeInterval: 8)
-        try Camera.dump(editor, "lock-3")
-        let add = editor.descendants(matching: .any).matching(
-            NSPredicate(format: "label CONTAINS[c] 'widget'")
-        ).firstMatch
-        if add.exists { add.tap() } else {
-            phone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.28)).tap()
-        }
+        let ours = editor.cells.matching(NSPredicate(format: "label CONTAINS 'Gunoi'")).firstMatch
+        tap(editor.buttons["grouped-widgets-reticle-view"].firstMatch)
         Thread.sleep(forTimeInterval: 5)
-        try Camera.dump(editor, "lock-4")
-        try Camera.dump(phone, "lock-4-springboard")
+        try Camera.dump(editor, "lock-1")
+        if !ours.exists { editor.swipeUp() }
+        if ours.exists { ours.tap() }
+        Thread.sleep(forTimeInterval: 5)
+        try Camera.dump(editor, "lock-2")
     }
 
     private func tap(_ element: XCUIElement, line: UInt = #line) {
