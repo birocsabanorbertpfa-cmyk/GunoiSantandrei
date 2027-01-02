@@ -57,13 +57,19 @@ fun SettingsScreen(
     ) {
         Section(R.string.reminder) { ReminderSection(reminder, onReminderChange) }
         val context = LocalContext.current
-        if (remember { WidgetUpdater.canPin(context) }) {
-            Section(R.string.widget) {
-                Text(stringResource(R.string.widget_description), style = MaterialTheme.typography.bodyMedium)
+        Section(R.string.widget) {
+            Text(stringResource(R.string.widget_description), style = MaterialTheme.typography.bodyMedium)
+            if (remember { WidgetUpdater.canPin(context) }) {
                 FilledTonalButton(onClick = { WidgetUpdater.pin(context) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.widget_add))
                 }
             }
+            // Always there: some launchers say they can place a widget on request, then do nothing.
+            Text(
+                stringResource(R.string.widget_home),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         Section(R.string.language) { LanguagePicker() }
         Section(R.string.waste_types) { WasteType.entries.forEach { WasteRow(it) } }
@@ -130,12 +136,12 @@ private fun WasteRow(type: WasteType) {
 private fun About(officialCalendar: String) {
     val uriHandler = LocalUriHandler.current
     Text(stringResource(R.string.not_official), style = MaterialTheme.typography.bodyMedium)
-    LinkRow(stringResource(R.string.official_calendar)) { uriHandler.openUri(officialCalendar) }
+    LinkRow(stringResource(R.string.official_calendar)) { uriHandler.open(officialCalendar) }
     if (BuildConfig.CONTACT_EMAIL.isNotEmpty()) {
         // The address is on screen too, so it can be used on a phone without an e-mail app.
         LinkRow(stringResource(R.string.write_to_me), BuildConfig.CONTACT_EMAIL) {
             val subject = Uri.encode("Gunoi Sântandrei ${BuildConfig.VERSION_NAME}")
-            runCatching { uriHandler.openUri("mailto:${BuildConfig.CONTACT_EMAIL}?subject=$subject") }
+            uriHandler.open("mailto:${BuildConfig.CONTACT_EMAIL}?subject=$subject")
         }
     }
     Text(

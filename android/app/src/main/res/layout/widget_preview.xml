@@ -9,6 +9,15 @@
     android:paddingHorizontal="18dp"
     android:paddingVertical="12dp">
 
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:paddingBottom="4dp"
+        android:text="@string/next_pickup"
+        android:textColor="@color/on_hero"
+        android:textSize="13sp" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -17,15 +26,15 @@
         android:paddingVertical="5dp">
 
         <ImageView
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             android:importantForAccessibility="no"
             android:src="@drawable/tile_plastic" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="12dp"
             android:orientation="vertical">
 
             <TextView
@@ -34,7 +43,7 @@
                 android:maxLines="1"
                 android:text="@string/plastic"
                 android:textColor="@color/on_hero"
-                android:textSize="15sp"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -43,7 +52,7 @@
                 android:maxLines="1"
                 android:text="@string/plastic_container"
                 android:textColor="@color/on_hero"
-                android:textSize="13sp" />
+                android:textSize="15sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -55,15 +64,15 @@
         android:paddingVertical="5dp">
 
         <ImageView
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             android:importantForAccessibility="no"
             android:src="@drawable/tile_residual" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="12dp"
             android:orientation="vertical">
 
             <TextView
@@ -72,7 +81,7 @@
                 android:maxLines="1"
                 android:text="@string/residual"
                 android:textColor="@color/on_hero"
-                android:textSize="15sp"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -81,7 +90,7 @@
                 android:maxLines="1"
                 android:text="@string/residual_container"
                 android:textColor="@color/on_hero"
-                android:textSize="13sp" />
+                android:textSize="15sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -7,6 +7,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -111,6 +112,7 @@ fun ReminderSection(config: ReminderConfig, onChange: (ReminderConfig) -> Unit) 
                         .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
                 )
             },
+            contentPadding = PaddingValues(0.dp),
         ) { Text(stringResource(R.string.open_phone_settings)) }
     }
 
@@ -141,6 +143,7 @@ private fun SampleButton(config: ReminderConfig) {
                 },
             ).joinToString("\n")
         },
+        contentPadding = PaddingValues(0.dp),
     ) { Text(stringResource(R.string.reminder_sample)) }
     note?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
 }

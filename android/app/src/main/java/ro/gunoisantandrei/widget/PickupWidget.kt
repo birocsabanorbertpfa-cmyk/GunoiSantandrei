@@ -104,6 +104,14 @@ private fun Content(context: Context, pickups: List<Pair<LocalDate, WasteType>>,
                 style = textStyle(15.sp, FontWeight.Bold),
                 maxLines = 3,
             )
+            if (roomy) {
+                Text(
+                    context.getString(R.string.no_data_body),
+                    style = textStyle(13.sp),
+                    maxLines = 4,
+                    modifier = GlanceModifier.padding(top = 4.dp),
+                )
+            }
         }
         return
     }

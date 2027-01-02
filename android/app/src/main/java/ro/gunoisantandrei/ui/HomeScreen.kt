@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -44,6 +45,11 @@ import java.time.temporal.ChronoUnit
 
 /** Page of the waste company where the calendar of every year appears. */
 const val OFFICIAL_PAGE = "https://rervest.ro/utile/zona-metropolitana-oradea/"
+
+/** Opens a link; on a phone without an app for it nothing happens instead of a crash. */
+fun UriHandler.open(uri: String) {
+    runCatching { openUri(uri) }
+}
 
 @Composable
 fun HomeScreen(calendar: PickupCalendar, today: LocalDate, onSettings: () -> Unit) {
@@ -150,7 +156,7 @@ private fun NoticeText(notice: Notice) {
             Text(notice.text.getValue(language), style = MaterialTheme.typography.bodyMedium)
             if (notice.link != null) {
                 TextButton(
-                    onClick = { uriHandler.openUri(notice.link) },
+                    onClick = { uriHandler.open(notice.link) },
                     colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current),
                     contentPadding = PaddingValues(0.dp),
                 ) {
@@ -198,7 +204,7 @@ fun NoData(year: Int) {
             fontWeight = FontWeight.Bold,
         )
         Text(stringResource(R.string.no_data_body), style = MaterialTheme.typography.bodyMedium)
-        TextButton(onClick = { uriHandler.openUri(OFFICIAL_PAGE) }) {
+        TextButton(onClick = { uriHandler.open(OFFICIAL_PAGE) }, contentPadding = PaddingValues(0.dp)) {
             Text(stringResource(R.string.official_calendar))
         }
     }
