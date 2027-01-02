@@ -7,6 +7,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -54,7 +55,7 @@ import java.time.LocalDate
  */
 class PickupWidget : GlanceAppWidget() {
 
-    override val sizeMode = SizeMode.Responsive(setOf(SMALL, ROW, WIDE, TALL, LARGE, BIG))
+    override val sizeMode = SizeMode.Responsive(setOf(SMALL, ROW, WIDE, TALL, SQUARE, LARGE, BIG, FULL))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val store = (context.applicationContext as GunoiApp).store
@@ -76,69 +77,87 @@ class PickupWidget : GlanceAppWidget() {
         val ROW = DpSize(210.dp, 48.dp)
         val WIDE = DpSize(310.dp, 48.dp)
         val TALL = DpSize(110.dp, 110.dp)
+        val SQUARE = DpSize(140.dp, 150.dp)
         val LARGE = DpSize(210.dp, 110.dp)
-        val BIG = DpSize(230.dp, 170.dp)
+
+        /** With a heading; [FULL] also has room for the container. */
+        val BIG = DpSize(230.dp, 150.dp)
+        val FULL = DpSize(310.dp, 150.dp)
     }
 }
 
 @Composable
 private fun Content(context: Context, pickups: List<Pair<LocalDate, WasteType>>, yearWithoutData: Int) {
     val size = LocalSize.current
+    val roomy = size.height >= PickupWidget.BIG.height
     val frame = GlanceModifier
         .fillMaxSize()
         .appWidgetBackground()
         .background(ImageProvider(R.drawable.widget_background))
-        .padding(horizontal = 12.dp, vertical = 6.dp)
+        .padding(horizontal = if (roomy) 18.dp else 12.dp, vertical = if (roomy) 12.dp else 6.dp)
         .clickable(actionStartActivity<MainActivity>())
 
-    when {
-        pickups.isEmpty() -> Column(frame, verticalAlignment = Alignment.CenterVertically) {
-            Text(context.getString(R.string.no_data_title, yearWithoutData), style = textStyle(15.sp, FontWeight.Bold), maxLines = 3)
+    if (pickups.isEmpty()) {
+        Column(frame, verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                context.getString(R.string.no_data_title, yearWithoutData),
+                style = textStyle(15.sp, FontWeight.Bold),
+                maxLines = 3,
+            )
         }
-
-        size == PickupWidget.WIDE -> Row(frame, verticalAlignment = Alignment.CenterVertically) {
+        return
+    }
+    if (size == PickupWidget.WIDE) {
+        Row(frame, verticalAlignment = Alignment.CenterVertically) {
             pickups.take(2).forEach { (date, type) ->
-                Pickup(context, date.shortText(context), type, GlanceModifier.defaultWeight())
+                Pickup(date.shortText(context), context.getString(type.look.name), type, GlanceModifier.defaultWeight())
             }
         }
+        return
+    }
 
-        else -> Column(frame, verticalAlignment = Alignment.CenterVertically) {
-            val big = size == PickupWidget.BIG
-            if (big) {
-                Text(
-                    context.getString(R.string.next_pickup),
-                    style = textStyle(13.sp),
-                    maxLines = 1,
-                    modifier = GlanceModifier.padding(start = 4.dp, bottom = 4.dp),
-                )
-            }
-            pickups.take(if (size == PickupWidget.SMALL || size == PickupWidget.ROW) 1 else 2).forEach { (date, type) ->
-                val narrow = size == PickupWidget.SMALL || size == PickupWidget.TALL
-                val title = if (narrow) date.shortText(context) else date.text(context)
-                Pickup(context, title, type, GlanceModifier.fillMaxWidth().padding(vertical = 5.dp), big)
-            }
+    val narrow = size.width < PickupWidget.ROW.width
+    val heading = size == PickupWidget.BIG || size == PickupWidget.FULL
+    Column(frame, verticalAlignment = Alignment.CenterVertically) {
+        if (heading) {
+            Text(
+                context.getString(R.string.next_pickup),
+                style = textStyle(13.sp),
+                maxLines = 1,
+                modifier = GlanceModifier.padding(bottom = 4.dp),
+            )
+        }
+        pickups.take(if (size.height < PickupWidget.TALL.height) 1 else 2).forEach { (date, type) ->
+            val name = context.getString(type.look.name)
+            Pickup(
+                title = if (narrow) date.shortText(context) else date.text(context),
+                text = if (size == PickupWidget.FULL) "$name, ${context.getString(type.look.container)}" else name,
+                type = type,
+                modifier = GlanceModifier.fillMaxWidth().padding(vertical = 5.dp),
+                iconSize = if (heading) 46.dp else 40.dp,
+                fontSize = if (heading) 17.sp else 15.sp,
+                textLines = if (size == PickupWidget.SQUARE) 2 else 1,
+            )
         }
     }
 }
 
 @Composable
 private fun Pickup(
-    context: Context,
     title: String,
+    text: String,
     type: WasteType,
     modifier: GlanceModifier,
-    big: Boolean = false,
+    iconSize: Dp = 40.dp,
+    fontSize: TextUnit = 15.sp,
+    textLines: Int = 1,
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Image(ImageProvider(type.look.tile), contentDescription = null, modifier = GlanceModifier.size(if (big) 52.dp else 40.dp))
-        Spacer(GlanceModifier.width(10.dp))
+        Image(ImageProvider(type.look.tile), contentDescription = null, modifier = GlanceModifier.size(iconSize))
+        Spacer(GlanceModifier.width(12.dp))
         Column {
-            Text(title, style = textStyle(if (big) 18.sp else 15.sp, FontWeight.Bold), maxLines = 1)
-            Text(
-                context.getString(type.look.name),
-                style = textStyle(if (big) 15.sp else 13.sp),
-                maxLines = 1,
-            )
+            Text(title, style = textStyle(fontSize, FontWeight.Bold), maxLines = 1)
+            Text(text, style = textStyle((fontSize.value - 2).sp), maxLines = textLines)
         }
     }
 }

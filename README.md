@@ -26,6 +26,25 @@ To change or add dates:
 2. Increase `revision`.
 3. Update `CalendarDataTest` if the rhythm changed, open a pull request and merge when the checks are green.
 
+### Notices
+
+For things outside the yearly calendar, like a green waste campaign. Shown on the home screen from `from` to
+`until`, both included, then it disappears by itself. `notices` stands next to `years`; `link` is optional.
+
+```json
+"notices": [
+  {
+    "from": "2027-04-01",
+    "until": "2027-04-14",
+    "title": { "ro": "Deșeuri vegetale", "hu": "Zöldhulladék" },
+    "text": { "ro": "4–14 aprilie, pe străzi.", "hu": "Április 4–14., utcánként más napon." },
+    "link": "https://www.primariasantandrei.ro/..."
+  }
+]
+```
+
+Increase `revision` here too. Versions before 0.5 ignore notices.
+
 ## Build
 
 ```bash

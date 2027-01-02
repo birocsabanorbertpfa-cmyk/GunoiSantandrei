@@ -34,7 +34,7 @@ class ContrastTest {
             "text" to "background", "text" to "surface",
             "text_soft" to "background", "text_soft" to "surface",
             "accent" to "background", "accent" to "surface",
-            "on_accent" to "accent", "on_hero" to "hero",
+            "on_accent" to "accent", "on_hero" to "hero", "on_notice" to "notice",
             // The selected day is drawn on the line color.
             "text" to "line",
         )

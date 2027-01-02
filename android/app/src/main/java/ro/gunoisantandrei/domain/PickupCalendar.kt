@@ -19,6 +19,20 @@ enum class WasteType(val key: String) {
 data class PickupDay(val date: LocalDate, val types: List<WasteType>)
 
 /**
+ * Something outside the yearly calendar, like a green waste campaign. Shown [from]..[until], both included.
+ * [title] and [text] are by language code; every language in [NOTICE_LANGUAGES] is there.
+ */
+data class Notice(
+    val from: LocalDate,
+    val until: LocalDate,
+    val title: Map<String, String>,
+    val text: Map<String, String>,
+    val link: String?,
+)
+
+val NOTICE_LANGUAGES = setOf("ro", "hu")
+
+/**
  * Known pickup days. Only dates from the official calendar are in here, nothing is ever computed:
  * outside [years] the answer is "no data", never a guess.
  *
@@ -28,6 +42,7 @@ class PickupCalendar(
     val revision: Int,
     val sources: Map<Int, String>,
     days: List<PickupDay>,
+    private val notices: List<Notice> = emptyList(),
 ) {
     val days: List<PickupDay> = days.sortedBy { it.date }
     private val byDate = this.days.associateBy { it.date }
@@ -39,6 +54,9 @@ class PickupCalendar(
     fun hasDataFor(date: LocalDate): Boolean = date.year in years
 
     fun typesOn(date: LocalDate): List<WasteType> = byDate[date]?.types.orEmpty()
+
+    fun noticesOn(today: LocalDate): List<Notice> =
+        notices.filter { today in it.from..it.until }.sortedBy { it.from }
 
     /** The next pickup day from [today] on, plus the day right after it (usually Wednesday + Thursday). */
     fun next(today: LocalDate): List<PickupDay> {

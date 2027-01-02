@@ -24,6 +24,7 @@
     <string name="no_pickup">Nincs szállítás</string>
     <string name="no_data_title">A %d-es naptár még nincs meg</string>
     <string name="no_data_body">Nézd meg a hivatalos naptárt. Ha feltettük az újat, az app magától letölti.</string>
+    <string name="notice_details">Részletek</string>
     <string name="previous_month">Előző hónap</string>
     <string name="next_month">Következő hónap</string>
     <string name="not_official">Független app, nem a községházáé és nem a szemétszállító cégé. Az adatok a hivatalos naptárból vannak.</string>

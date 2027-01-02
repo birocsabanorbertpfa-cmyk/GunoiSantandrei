@@ -3,6 +3,7 @@ package ro.gunoisantandrei.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,8 +13,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -23,13 +26,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import ro.gunoisantandrei.R
+import ro.gunoisantandrei.domain.Notice
 import ro.gunoisantandrei.domain.PickupCalendar
 import ro.gunoisantandrei.domain.PickupDay
 import ro.gunoisantandrei.domain.WasteType
@@ -51,6 +57,9 @@ fun HomeScreen(calendar: PickupCalendar, today: LocalDate, onSettings: () -> Uni
     ) {
         Card(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer) {
             NextPickup(calendar.next(today), today)
+        }
+        calendar.noticesOn(today).forEach { notice ->
+            Card(colorResource(R.color.notice), colorResource(R.color.on_notice)) { NoticeText(notice) }
         }
         Card { MonthCalendar(calendar, today) }
     }
@@ -123,6 +132,32 @@ private fun NextPickup(days: List<PickupDay>, today: LocalDate) {
             )
         }
         days.forEach { day -> day.types.forEach { PickupRow(it, day.date.text()) } }
+    }
+}
+
+@Composable
+private fun NoticeText(notice: Notice) {
+    val uriHandler = LocalUriHandler.current
+    val language = stringResource(R.string.lang)
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().padding(20.dp)) {
+        Icon(painterResource(R.drawable.ic_notice), contentDescription = null)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                notice.title.getValue(language),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(notice.text.getValue(language), style = MaterialTheme.typography.bodyMedium)
+            if (notice.link != null) {
+                TextButton(
+                    onClick = { uriHandler.openUri(notice.link) },
+                    colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current),
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Text(stringResource(R.string.notice_details), textDecoration = TextDecoration.Underline)
+                }
+            }
+        }
     }
 }
 

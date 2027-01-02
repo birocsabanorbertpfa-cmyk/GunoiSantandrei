@@ -10,6 +10,8 @@
     <color name="on_accent">#FFFFFF</color>
     <color name="hero">#D1FAE5</color>
     <color name="on_hero">#064E3B</color>
+    <color name="notice">#FEF3C7</color>
+    <color name="on_notice">#78350F</color>
 
     <color name="waste_plastic">#FFC02E</color>
     <color name="on_waste_plastic">#1A1A1A</color>

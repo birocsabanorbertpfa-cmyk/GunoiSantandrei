@@ -27,6 +27,7 @@
     <string name="no_pickup">Nu se ridică nimic</string>
     <string name="no_data_title">Calendarul %d nu este încă disponibil</string>
     <string name="no_data_body">Verificați calendarul oficial. Aplicația îl preia automat după ce îl adăugăm.</string>
+    <string name="notice_details">Detalii</string>
     <string name="previous_month">Luna precedentă</string>
     <string name="next_month">Luna următoare</string>
     <string name="not_official">Aplicație independentă, nu aparține primăriei sau firmei de salubritate. Datele provin din calendarul oficial.</string>
