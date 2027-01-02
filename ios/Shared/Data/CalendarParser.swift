@@ -4,6 +4,15 @@ private struct CalendarFile: Decodable {
     let format: Int
     let revision: Int
     let years: [String: YearFile]
+    let notices: [NoticeFile]?
+}
+
+private struct NoticeFile: Decodable {
+    let from: String
+    let until: String
+    let title: [String: String]
+    let text: [String: String]
+    let link: String?
 }
 
 private struct YearFile: Decodable {
@@ -30,7 +39,23 @@ func parseCalendar(_ text: String) throws -> PickupCalendar {
         sources[year] = data.source
         days += try parseYear(year, data)
     }
-    return PickupCalendar(revision: file.revision, sources: sources, days: days)
+    return PickupCalendar(
+        revision: file.revision, sources: sources, days: days, notices: try (file.notices ?? []).map(parseNotice)
+    )
+}
+
+private func parseNotice(_ data: NoticeFile) throws -> Notice {
+    guard let from = Day(data.from), let until = Day(data.until) else {
+        throw CalendarError(description: "notice \(data.from): bad date")
+    }
+    try require(from <= until, "notice ends before it starts: \(data.from)")
+    for texts in [data.title, data.text] {
+        try require(Language.allCases.allSatisfy { language in
+            !(texts[language.rawValue] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }, "notice \(data.from): missing language")
+    }
+    try require(data.link?.hasPrefix("https://") ?? true, "notice \(data.from): bad link")
+    return Notice(from: from, until: until, title: data.title, text: data.text, link: data.link)
 }
 
 private func parseYear(_ year: Int, _ data: YearFile) throws -> [PickupDay] {

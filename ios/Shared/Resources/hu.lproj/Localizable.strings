@@ -17,6 +17,7 @@
 "no_pickup" = "Nincs szállítás";
 "no_data_title" = "A %d-es naptár még nincs meg";
 "no_data_body" = "Nézd meg a hivatalos naptárt. Ha feltettük az újat, az app magától letölti.";
+"notice_details" = "Részletek";
 "previous_month" = "Előző hónap";
 "next_month" = "Következő hónap";
 "not_official" = "Független app, nem a községházáé és nem a szemétszállító cégé. Az adatok a hivatalos naptárból vannak.";

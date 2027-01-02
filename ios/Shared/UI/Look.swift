@@ -12,6 +12,8 @@ enum Palette {
     static let onAccent = Color("onAccent")
     static let hero = Color("hero")
     static let onHero = Color("onHero")
+    static let notice = Color("notice")
+    static let onNotice = Color("onNotice")
 }
 
 extension WasteType {

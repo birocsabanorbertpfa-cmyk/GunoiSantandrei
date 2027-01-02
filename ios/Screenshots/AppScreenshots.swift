@@ -15,10 +15,13 @@ final class AppScreenshots: XCTestCase {
         }
     }
 
-    private func launch(_ language: String, now: String = "2027-01-02T10:00:00Z", _ more: [String] = []) -> XCUIApplication {
+    private func launch(
+        _ language: String, now: String = "2027-01-02T10:00:00Z", _ more: [String] = [], notices: String? = nil
+    ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-language", language] + more
         app.launchEnvironment["GUNOI_NOW"] = now
+        app.launchEnvironment["GUNOI_NOTICES"] = notices
         app.launch()
         return app
     }
@@ -60,6 +63,24 @@ final class AppScreenshots: XCTestCase {
         next.tap(); next.tap(); next.tap()
         expect(app.staticTexts["2027. május"], 5)
         try Camera.shoot("month-of-six-weeks-hu")
+    }
+
+    func testNotice() throws {
+        let notice = """
+        [{ "from": "2027-01-02", "until": "2027-01-15",
+           "title": { "ro": "Exemplu: deșeuri vegetale", "hu": "Példa: zöldhulladék-gyűjtés" },
+           "text": { "ro": "Ce zi vine pe strada ta găsești în listă.",
+                     "hu": "Hogy a te utcádba melyik nap mennek, a listában találod." },
+           "link": "https://example.org/" }]
+        """
+        for (language, title, details) in [
+            ("ro", "Exemplu: deșeuri vegetale", "Detalii"), ("hu", "Példa: zöldhulladék-gyűjtés", "Részletek"),
+        ] {
+            let app = launch(language, notices: notice)
+            expect(app.staticTexts[title], 20)
+            XCTAssertTrue(app.descendants(matching: .any)[details].exists)
+            try Camera.shoot("notice-\(language)")
+        }
     }
 
     func testEndOfTheKnownCalendar() throws {

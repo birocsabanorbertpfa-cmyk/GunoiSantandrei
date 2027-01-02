@@ -10,6 +10,16 @@ struct PickupDay: Hashable, Sendable {
     let types: [WasteType]
 }
 
+/// Something outside the yearly calendar, like a green waste campaign. Shown `from`...`until`, both included.
+/// `title` and `text` are by language code; the parser guarantees every language of the app.
+struct Notice: Hashable, Sendable {
+    let from: Day
+    let until: Day
+    let title: [String: String]
+    let text: [String: String]
+    let link: String?
+}
+
 /// Known pickup days. Only dates from the official calendar are in here, nothing is ever computed:
 /// outside `years` the answer is "no data", never a guess.
 struct PickupCalendar: Sendable {
@@ -18,12 +28,14 @@ struct PickupCalendar: Sendable {
     let sources: [Int: String]
     let days: [PickupDay]
     private let byDate: [Day: PickupDay]
+    private let notices: [Notice]
 
     /// `sources` must not be empty, the parser guarantees it.
-    init(revision: Int, sources: [Int: String], days: [PickupDay]) {
+    init(revision: Int, sources: [Int: String], days: [PickupDay], notices: [Notice] = []) {
         self.revision = revision
         self.sources = sources
         self.days = days.sorted { $0.date < $1.date }
+        self.notices = notices.sorted { $0.from < $1.from }
         byDate = Dictionary(uniqueKeysWithValues: days.map { ($0.date, $0) })
     }
 
@@ -34,6 +46,9 @@ struct PickupCalendar: Sendable {
     func hasData(for day: Day) -> Bool { sources[day.year] != nil }
 
     func types(on day: Day) -> [WasteType] { byDate[day]?.types ?? [] }
+
+    /// Earliest first.
+    func notices(on today: Day) -> [Notice] { notices.filter { $0.from <= today && today <= $0.until } }
 
     /// The next pickup day from `today` on, plus the day right after it (usually Wednesday + Thursday).
     func next(from today: Day) -> [PickupDay] {

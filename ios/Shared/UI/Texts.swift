@@ -47,6 +47,7 @@ struct Texts: Sendable {
         case noPickup = "no_pickup"
         case noDataTitle = "no_data_title"
         case noDataBody = "no_data_body"
+        case noticeDetails = "notice_details"
         case previousMonth = "previous_month"
         case nextMonth = "next_month"
         case notOfficial = "not_official"

@@ -52,7 +52,7 @@ final class ContrastTests: XCTestCase {
         let pairs = waste + [
             ("text", "background"), ("text", "surface"), ("textSoft", "background"), ("textSoft", "surface"),
             ("accent", "background"), ("accent", "surface"), ("accent", "hero"),
-            ("onAccent", "accent"), ("onHero", "hero"),
+            ("onAccent", "accent"), ("onHero", "hero"), ("onNotice", "notice"),
             // The selected day is drawn on the line color.
             ("text", "line"),
         ]
@@ -67,5 +67,6 @@ final class ContrastTests: XCTestCase {
 
     func testEveryWasteTypeHasAnIcon() {
         for type in WasteType.allCases { XCTAssertNotNil(UIImage(named: type.rawValue), type.rawValue) }
+        XCTAssertNotNil(UIImage(named: "notice"))
     }
 }

@@ -17,6 +17,7 @@
 "no_pickup" = "Nu se ridică nimic";
 "no_data_title" = "Calendarul %d nu este încă disponibil";
 "no_data_body" = "Verificați calendarul oficial. Aplicația îl preia automat după ce îl adăugăm.";
+"notice_details" = "Detalii";
 "previous_month" = "Luna precedentă";
 "next_month" = "Luna următoare";
 "not_official" = "Aplicație independentă, nu aparține primăriei sau firmei de salubritate. Datele provin din calendarul oficial.";

@@ -10,6 +10,9 @@ struct HomeScreen: View {
                 Card(color: Palette.hero, contentColor: Palette.onHero) {
                     NextPickup(days: model.calendar.next(from: model.today), today: model.today)
                 }
+                ForEach(model.notices, id: \.self) { notice in
+                    Card(color: Palette.notice, contentColor: Palette.onNotice) { NoticeText(notice: notice) }
+                }
                 Card { MonthCalendar(calendar: model.calendar, today: model.today) }
             }
             .navigationTitle(Text(verbatim: "Gunoi Sântandrei"))
@@ -83,6 +86,31 @@ private struct NextPickup: View {
         case 1: texts[.tomorrow]
         default: texts(.inDays, days)
         }
+    }
+}
+
+private struct NoticeText: View {
+    let notice: Notice
+    @Environment(\.texts) private var texts
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image("notice").accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(notice.title[texts.language.rawValue] ?? "").font(.headline)
+                Text(notice.text[texts.language.rawValue] ?? "").font(.subheadline)
+                if let link = notice.link.flatMap({ URL(string: $0) }) {
+                    Link(destination: link) {
+                        Text(texts[.noticeDetails]).underline()
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Palette.onNotice)
+                            .frame(minHeight: 44)
+                            .contentShape(.rect)
+                    }
+                }
+            }
+        }
+        .padding(20)
     }
 }
 

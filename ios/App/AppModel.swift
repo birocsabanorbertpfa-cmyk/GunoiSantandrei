@@ -32,6 +32,17 @@ final class AppModel {
 
     var calendar: PickupCalendar { store.calendar }
 
+    var notices: [Notice] {
+        #if DEBUG
+        // The screenshots bring their own: GUNOI_NOTICES is the "notices" list of a naptar.json.
+        if let list = ProcessInfo.processInfo.environment["GUNOI_NOTICES"] {
+            let text: String = "{ \"notices\": \(list)," + CalendarStore.bundledText.drop { $0 != "{" }.dropFirst()
+            return (try? parseCalendar(text))?.notices(on: today) ?? []
+        }
+        #endif
+        return calendar.notices(on: today)
+    }
+
     /// Page of the waste company where the calendar of every year appears.
     static let officialPage = URL(string: "https://rervest.ro/utile/zona-metropolitana-oradea/")!
 
