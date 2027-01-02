@@ -12,7 +12,7 @@ Dates come from the [official 2027 calendar](https://rervest.ro/wp-content/uploa
 
 - `naptar/naptar.json` – the pickup dates, the single source for every platform
 - `android/` – native app: Kotlin, Jetpack Compose, Glance, WorkManager
-- `ios/` – planned
+- `ios/` – native app: Swift, SwiftUI, WidgetKit; see [ios/README.md](ios/README.md)
 
 ## The calendar file
 

@@ -1,0 +1,96 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+    paths: ["ios/**", "naptar/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["ios/**", "naptar/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: ios
+
+jobs:
+  app:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen && xcodegen generate
+      # A fresh runner sometimes needs a moment before it knows its simulators.
+      - run: for i in {1..20}; do xcrun simctl list devices available | grep -q "iPhone 17 (" && break; sleep 5; done
+      - name: Tests
+        run: >
+          xcodebuild test -quiet -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei
+          -destination "platform=iOS Simulator,name=iPhone 17" -derivedDataPath build/derived
+          -only-testing:Tests
+      # TRYOUT adds the button for sample notifications; a store build must go without it.
+      - name: Build without signing
+        run: >
+          xcodebuild build -quiet -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei -configuration Release
+          -destination "generic/platform=iOS" -derivedDataPath build/derived
+          CODE_SIGNING_ALLOWED=NO SWIFT_ACTIVE_COMPILATION_CONDITIONS=TRYOUT
+      - name: Pack the IPA
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/derived/Build/Products/Release-iphoneos/GunoiSantandrei.app build/ipa/Payload/
+          cd build/ipa
+          test -f Payload/GunoiSantandrei.app/naptar.json
+          test -f Payload/GunoiSantandrei.app/PlugIns/GunoiWidget.appex/naptar.json
+          zip -qry GunoiSantandrei.ipa Payload
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gunoi-santandrei-unsigned-ipa
+          path: ios/build/ipa/GunoiSantandrei.ipa
+
+  screenshots:
+    name: screenshots (${{ matrix.mode }})
+    runs-on: macos-26
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: light
+            notifications: refuse
+          - mode: dark
+            notifications: allow
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen && xcodegen generate
+      - name: Start a ${{ matrix.mode }} iPhone
+        run: |
+          # A fresh runner sometimes needs a moment before it knows its simulators.
+          for i in {1..20}; do
+            PHONE=$(xcrun simctl list devices available | grep "iPhone 17 (" | tail -1 | grep -oE "[0-9A-F-]{36}") && break
+            sleep 5
+          done
+          xcrun simctl bootstatus "$PHONE" -b
+          xcrun simctl ui "$PHONE" appearance ${{ matrix.mode }}
+          echo "PHONE=$PHONE" >> "$GITHUB_ENV"
+      - name: Use the app and take pictures
+        env:
+          # xcodebuild hands these to the tests as SHOTS and NOTIFICATIONS
+          TEST_RUNNER_NOTIFICATIONS: ${{ matrix.notifications }}
+          TEST_RUNNER_SHOTS: ${{ github.workspace }}/ios/build/screenshots
+        run: >
+          xcodebuild test -quiet -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei
+          -destination "id=$PHONE" -derivedDataPath build/derived -resultBundlePath build/result.xcresult
+          -parallel-testing-enabled NO -only-testing:Screenshots
+      - name: What failed
+        if: ${{ failure() }}
+        run: xcrun xcresulttool get test-results summary --path build/result.xcresult
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: screenshots-${{ matrix.mode }}
+          path: ios/build/screenshots
