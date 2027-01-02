@@ -33,4 +33,6 @@ cd android
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
+`assembleTryout` makes the version for our own phones: the release build plus sample notifications in Settings.
+
 Needs JDK 17 and the Android SDK. Release signing reads `android/keystore.properties`, which is never committed.

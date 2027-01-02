@@ -15,8 +15,8 @@ android {
         applicationId = "ro.gunoisantandrei"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3"
+        versionCode = 4
+        versionName = "0.4"
         buildConfigField(
             "String",
             "CALENDAR_URL",
@@ -26,6 +26,9 @@ android {
 
     // Shown in Settings under "Write to me"; the row is hidden while this is empty.
     defaultConfig.buildConfigField("String", "CONTACT_EMAIL", "\"\"")
+
+    // Sample notifications can be asked for in Settings. Never in the store version.
+    defaultConfig.buildConfigField("boolean", "TRYOUT", "false")
 
     androidResources {
         @Suppress("UnstableApiUsage")
@@ -51,6 +54,14 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+        debug { buildConfigField("boolean", "TRYOUT", "true") }
+        // What we put on our own phones: the release build, plus the sample notifications.
+        create("tryout") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+            buildConfigField("boolean", "TRYOUT", "true")
         }
     }
     compileOptions {

@@ -43,6 +43,10 @@
     <string name="reminder_switch">Anunță-mă cu o seară înainte</string>
     <string name="reminder_time">Ora</string>
     <string name="reminder_blocked">Notificările sunt blocate pentru această aplicație. Permiteți-le din setările telefonului.</string>
+    <string name="reminder_sample">Notificări de probă</string>
+    <string name="reminder_sample_title">Probă: %1$s</string>
+    <string name="reminder_sample_sent">Una vine în 10 secunde, blochează telefonul până atunci. Apoi vine câte una pe oră, azi până la 22:00. Android le poate întârzia, la fel ca pe cea adevărată.</string>
+    <string name="reminder_sample_next">Următoarea adevărată: %1$s, %2$s</string>
     <string name="open_phone_settings">Setările telefonului</string>
     <string name="ok">OK</string>
     <string name="cancel">Anulează</string>

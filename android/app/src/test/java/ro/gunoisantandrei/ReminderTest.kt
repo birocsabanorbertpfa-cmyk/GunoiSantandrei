@@ -5,6 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import ro.gunoisantandrei.data.parseCalendar
 import ro.gunoisantandrei.domain.nextReminder
+import ro.gunoisantandrei.domain.nextSampleHour
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -40,5 +41,15 @@ class ReminderTest {
         assertEquals("2027-12-29T19:00 -> 2027-12-30", next("2027-12-29T10:00", reminded = "2027-12-29"))
         assertNull(next("2027-12-29T19:30", reminded = "2027-12-30"))
         assertNull(next("2027-12-31T10:00"))
+    }
+
+    @Test fun samplesComeEveryFullHourUntilTen() {
+        fun sample(now: String) = nextSampleHour(LocalDateTime.parse(now))?.toString()
+        assertEquals("2027-01-02T15:00", sample("2027-01-02T14:20"))
+        assertEquals("2027-01-02T16:00", sample("2027-01-02T15:00"))
+        assertEquals("2027-01-02T16:00", sample("2027-01-02T14:59:30"))
+        assertEquals("2027-01-02T22:00", sample("2027-01-02T21:45"))
+        assertNull(sample("2027-01-02T22:00"))
+        assertNull(sample("2027-01-02T23:30"))
     }
 }

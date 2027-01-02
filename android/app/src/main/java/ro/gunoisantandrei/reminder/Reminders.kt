@@ -12,12 +12,15 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import ro.gunoisantandrei.BuildConfig
 import ro.gunoisantandrei.MainActivity
 import ro.gunoisantandrei.R
 import ro.gunoisantandrei.data.CalendarStore
 import ro.gunoisantandrei.domain.PickupDay
+import ro.gunoisantandrei.domain.Reminder
 import ro.gunoisantandrei.domain.SANTANDREI
 import ro.gunoisantandrei.domain.nextReminder
+import ro.gunoisantandrei.domain.nextSampleHour
 import ro.gunoisantandrei.ui.look
 import ro.gunoisantandrei.ui.text
 import java.time.Duration
@@ -31,25 +34,30 @@ class Reminders(
     private val store: CalendarStore,
     private val prefs: ReminderPrefs,
 ) {
+    private val alarms = context.getSystemService(AlarmManager::class.java)
+
+    /** The next notification to give, whether or not it is switched on. */
+    fun next(): Reminder? = store.calendar.value
+        .nextReminder(LocalDateTime.now(SANTANDREI), prefs.config.value.time, prefs.remindedUntil)
+
     /**
      * Sets, moves or cancels the alarm; safe to call any time. Android may deliver it up to about an hour
      * late to save battery. In exchange no exact alarm permission is needed.
      */
     fun schedule() {
-        val alarms = context.getSystemService(AlarmManager::class.java)
-        val config = prefs.config.value
-        val reminder = store.calendar.value
-            .nextReminder(LocalDateTime.now(SANTANDREI), config.time, prefs.remindedUntil)
-        if (!config.enabled || reminder == null) {
+        val enabled = prefs.config.value.enabled
+        val reminder = next()
+        if (enabled && reminder != null) {
+            setAlarm(reminder.at, alarmIntent(reminder.day.date))
+        } else {
             alarms.cancel(alarmIntent(null))
-            return
         }
-        alarms.setAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP,
-            reminder.at.atZone(SANTANDREI).toInstant().toEpochMilli(),
-            alarmIntent(reminder.day.date),
-        )
+        if (BuildConfig.TRYOUT && !enabled) alarms.cancel(sampleIntent())
     }
+
+    private fun setAlarm(at: LocalDateTime, intent: PendingIntent) = alarms.setAndAllowWhileIdle(
+        AlarmManager.RTC_WAKEUP, at.atZone(SANTANDREI).toInstant().toEpochMilli(), intent,
+    )
 
     /** Called when the alarm for the pickup on [date] rings. */
     fun ring(date: LocalDate) {
@@ -64,6 +72,33 @@ class Reminders(
         show(PICKUP_ID, pickupNotification(localized, PickupDay(date, types)))
         if (store.calendar.value.days.last().date == date) show(NO_DATA_ID, noDataNotification(localized, date.year + 1))
     }
+
+    /**
+     * For trying out the notifications without waiting for the evening before a pickup: one in ten seconds,
+     * then one every hour until 22:00, set and built the same way as the real ones. Only if [BuildConfig.TRYOUT].
+     */
+    fun startSamples() = setAlarm(LocalDateTime.now(SANTANDREI).plusSeconds(10), sampleIntent())
+
+    fun ringSample() {
+        if (!prefs.config.value.enabled) return
+        val now = LocalDateTime.now(SANTANDREI)
+        nextSampleHour(now)?.let { setAlarm(it, sampleIntent()) }
+
+        val days = store.calendar.value.days
+        val localized = ContextCompat.getContextForLanguage(context)
+        createChannel(localized)
+        show(
+            SAMPLE_ID + now.toLocalTime().toSecondOfDay(),
+            pickupNotification(localized, days.firstOrNull { it.date > now.toLocalDate() } ?: days.last(), sample = true),
+        )
+    }
+
+    private fun sampleIntent() = PendingIntent.getBroadcast(
+        context,
+        0,
+        Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_SAMPLE),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
 
     private fun alarmIntent(date: LocalDate?): PendingIntent {
         val intent = Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_RING)
@@ -82,10 +117,11 @@ class Reminders(
     }
 
     /** Says the date, never "tomorrow": the notification may still be there the next morning. */
-    private fun pickupNotification(localized: Context, day: PickupDay): Notification {
+    private fun pickupNotification(localized: Context, day: PickupDay, sample: Boolean = false): Notification {
+        val title = day.types.joinToString { localized.getString(it.look.name) }
         val endOfDay = day.date.plusDays(1).atStartOfDay(SANTANDREI)
         return builder(localized)
-            .setContentTitle(day.types.joinToString { localized.getString(it.look.name) })
+            .setContentTitle(if (sample) localized.getString(R.string.reminder_sample_title, title) else title)
             .setContentText(
                 "${day.date.text(localized)} · ${day.types.joinToString { localized.getString(it.look.container) }}",
             )
@@ -124,5 +160,6 @@ class Reminders(
         const val CHANNEL = "pickup"
         const val PICKUP_ID = 1
         const val NO_DATA_ID = 2
+        const val SAMPLE_ID = 1000
     }
 }

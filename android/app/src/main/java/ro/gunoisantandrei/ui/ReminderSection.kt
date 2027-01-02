@@ -34,6 +34,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import ro.gunoisantandrei.BuildConfig
+import ro.gunoisantandrei.GunoiApp
 import ro.gunoisantandrei.R
 import ro.gunoisantandrei.reminder.ReminderConfig
 import java.time.LocalTime
@@ -99,6 +101,7 @@ fun ReminderSection(config: ReminderConfig, onChange: (ReminderConfig) -> Unit) 
                 color = MaterialTheme.colorScheme.primary,
             )
         }
+        if (BuildConfig.TRYOUT) SampleButton(config)
     } else if (!allowed && (refused || config.enabled)) {
         Text(stringResource(R.string.reminder_blocked), style = MaterialTheme.typography.bodyMedium)
         TextButton(
@@ -121,6 +124,25 @@ fun ReminderSection(config: ReminderConfig, onChange: (ReminderConfig) -> Unit) 
             },
         )
     }
+}
+
+@Composable
+private fun SampleButton(config: ReminderConfig) {
+    val context = LocalContext.current
+    var note by remember(config) { mutableStateOf<String?>(null) }
+    TextButton(
+        onClick = {
+            val reminders = (context.applicationContext as GunoiApp).reminders
+            reminders.startSamples()
+            note = listOfNotNull(
+                context.getString(R.string.reminder_sample_sent),
+                reminders.next()?.at?.let {
+                    context.getString(R.string.reminder_sample_next, it.toLocalDate().text(context), it.toLocalTime())
+                },
+            ).joinToString("\n")
+        },
+    ) { Text(stringResource(R.string.reminder_sample)) }
+    note?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

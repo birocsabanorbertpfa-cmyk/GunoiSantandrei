@@ -40,6 +40,10 @@
     <string name="reminder_switch">Szóljon előző este</string>
     <string name="reminder_time">Időpont</string>
     <string name="reminder_blocked">Ennél az appnál le van tiltva az értesítés. A telefon beállításaiban engedélyezheted.</string>
+    <string name="reminder_sample">Próbaértesítések</string>
+    <string name="reminder_sample_title">Próba: %1$s</string>
+    <string name="reminder_sample_sent">10 másodperc múlva jön egy, zárold le addig a telefont. Utána ma 22:00-ig óránként jön még egy. Az Android késhet velük, ahogy az igazival is.</string>
+    <string name="reminder_sample_next">Az igazi legközelebb: %1$s, %2$s</string>
     <string name="open_phone_settings">Telefon beállításai</string>
     <string name="ok">OK</string>
     <string name="cancel">Mégse</string>
