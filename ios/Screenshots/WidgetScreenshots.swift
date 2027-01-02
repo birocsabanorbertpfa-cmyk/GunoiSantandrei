@@ -49,15 +49,36 @@ final class WidgetScreenshots: XCTestCase {
         phone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 2)
         tap(phone.buttons["Customize"])
 
+        // The editor is a process of its own.
         let editor = XCUIApplication(bundleIdentifier: "com.apple.PosterBoard")
-        let ours = editor.cells.matching(NSPredicate(format: "label CONTAINS 'Gunoi'")).firstMatch
+        let ours = NSPredicate(format: "label CONTAINS 'Gunoi'")
         tap(editor.buttons["grouped-widgets-reticle-view"].firstMatch)
-        Thread.sleep(forTimeInterval: 5)
+        tap(editor.cells.matching(ours).firstMatch)
+        for shape in ["Circular", "Rectangular"] {
+            tap(editor.buttons.matching(NSPredicate(format: "value CONTAINS %@", shape)).firstMatch)
+            Thread.sleep(forTimeInterval: 2)
+        }
         try Camera.dump(editor, "lock-1")
-        if !ours.exists { editor.swipeUp() }
-        if ours.exists { ours.tap() }
-        Thread.sleep(forTimeInterval: 5)
+        tap(editor.buttons["close"].firstMatch)
+        Thread.sleep(forTimeInterval: 2)
         try Camera.dump(editor, "lock-2")
+        // Lets go of the sheet, then opens the one for the line above the clock.
+        drag(from: 0.45, to: 0.98)
+        phone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.093)).tap()
+        tap(editor.cells.matching(ours).firstMatch)
+        Thread.sleep(forTimeInterval: 2)
+        try Camera.dump(editor, "lock-3")
+        drag(from: 0.44, to: 0.98)
+        Thread.sleep(forTimeInterval: 2)
+        try Camera.dump(editor, "lock-4")
+        tap(editor.buttons["editing-done"].firstMatch)
+        Thread.sleep(forTimeInterval: 4)
+        try Camera.dump(phone, "lock-5")
+    }
+
+    private func drag(from: Double, to: Double) {
+        phone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: from))
+            .press(forDuration: 0.1, thenDragTo: phone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: to)))
     }
 
     private func tap(_ element: XCUIElement, line: UInt = #line) {

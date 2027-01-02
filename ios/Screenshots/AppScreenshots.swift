@@ -90,10 +90,15 @@ final class AppScreenshots: XCTestCase {
         XCTAssertEqual(reminder.value as? String, "0")
         try Camera.shoot("notification-refused-hu")
 
-        wayOut.tap()
-        Thread.sleep(forTimeInterval: 5)
-        try Camera.dump(preferences, "notification-phone-settings-1")
         let allow = preferences.switches.firstMatch
+        wayOut.tap()
+        if !allow.waitForExistence(timeout: 20) {
+            // Settings that were not running yet may open on their first page in the simulator.
+            try Camera.dump(preferences, "phone-settings-first-try")
+            app.activate()
+            expect(wayOut, 10)
+            wayOut.tap()
+        }
         expect(allow, 20)
         turn(allow)
         try Camera.shoot("notification-phone-settings")
