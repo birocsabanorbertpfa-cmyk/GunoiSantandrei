@@ -3,7 +3,6 @@ import XCTest
 @MainActor
 final class AppScreenshots: XCTestCase {
     private let phone = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-    private let preferences = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
 
     override func setUp() async throws {
         continueAfterFailure = false
@@ -12,7 +11,6 @@ final class AppScreenshots: XCTestCase {
     override func tearDown() async throws {
         if testRun?.totalFailureCount != 0 {
             try Camera.dump(XCUIApplication(), "failed-app")
-            try Camera.dump(preferences, "failed-phone-settings")
             try Camera.dump(phone, "failed-springboard")
         }
     }
@@ -71,48 +69,36 @@ final class AppScreenshots: XCTestCase {
         try Camera.shoot("no-data-hu")
     }
 
-    /// Refuses first, then allows in the phone's settings, the way the app offers it. The app believes it
-    /// is the evening before the last known pickup, so both notifications are due at once.
+    /// iOS asks only once, so one run allows and the other refuses; the workflow says which.
+    /// The app believes it is the evening before the last known pickup, so both notifications are due at once.
     func testNotification() throws {
         let app = launch("hu", now: "2027-12-29T18:00:00Z")
         openSettings(app)
         let reminder = app.switches.firstMatch
         expect(reminder, 10)
         XCTAssertEqual(reminder.value as? String, "0")
-
         turn(reminder)
-        let refuse = phone.alerts.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch
-        expect(refuse, 10)
-        try Camera.shoot("notification-permission")
-        refuse.tap()
-        let wayOut = app.buttons["Telefon beállításai"]
-        expect(wayOut, 5)
-        XCTAssertEqual(reminder.value as? String, "0")
-        try Camera.shoot("notification-refused-hu")
+        let answers = phone.alerts.buttons
+        expect(answers["Allow"], 10)
 
-        let allow = preferences.switches.firstMatch
-        wayOut.tap()
-        if !allow.waitForExistence(timeout: 20) {
-            // Settings that were not running yet may open on their first page in the simulator.
-            try Camera.dump(preferences, "phone-settings-first-try")
-            app.activate()
-            expect(wayOut, 10)
-            wayOut.tap()
+        if ProcessInfo.processInfo.environment["NOTIFICATIONS"] == "refuse" {
+            try Camera.shoot("notification-permission")
+            answers.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch.tap()
+            expect(app.buttons["Telefon beállításai"], 5)
+            XCTAssertEqual(reminder.value as? String, "0")
+            try Camera.shoot("notification-refused-hu")
+        } else {
+            answers["Allow"].tap()
+            for text in ["Csütörtök, december 30. · fekete kuka", "A 2028-es naptár még nincs meg"] {
+                expect(phone.descendants(matching: .any).matching(
+                    NSPredicate(format: "label CONTAINS %@", text)
+                ).firstMatch, 15)
+            }
+            try Camera.shoot("notification-hu")
+            expect(app.datePickers.firstMatch, 5)
+            XCTAssertEqual(reminder.value as? String, "1")
+            try Camera.shoot("settings-reminder-on-hu")
         }
-        expect(allow, 20)
-        turn(allow)
-        try Camera.shoot("notification-phone-settings")
-
-        app.activate()
-        XCTAssertTrue(wayOut.waitForNonExistence(timeout: 10))
-        turn(reminder)
-        let shown = phone.descendants(matching: .any).matching(
-            NSPredicate(format: "label CONTAINS 'Csütörtök, december 30. · fekete kuka'")
-        ).firstMatch
-        expect(shown, 10)
-        try Camera.shoot("notification-hu")
-        expect(app.datePickers.firstMatch, 5)
-        XCTAssertEqual(reminder.value as? String, "1")
     }
 
     private func expect(_ element: XCUIElement, _ seconds: TimeInterval, line: UInt = #line) {

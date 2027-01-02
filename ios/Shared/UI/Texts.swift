@@ -31,6 +31,7 @@ struct Texts: Sendable {
     enum Key: String, CaseIterable {
         case datePattern = "date_pattern"
         case shortDatePattern = "short_date_pattern"
+        case dayPattern = "day_pattern"
         case monthPattern = "month_pattern"
         case nextPickup = "next_pickup"
         case today, tomorrow
@@ -73,6 +74,9 @@ struct Texts: Sendable {
 
     /// "Mie., 6 ian."
     func shortDate(_ day: Day) -> String { format(day.utcDate, self[.shortDatePattern]) }
+
+    /// "6 ian."
+    func shortestDate(_ day: Day) -> String { format(day.utcDate, self[.dayPattern]) }
 
     /// "Ianuarie 2027"
     func month(_ month: Month) -> String { format(month.firstDay.utcDate, self[.monthPattern]) }

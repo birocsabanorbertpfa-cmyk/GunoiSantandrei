@@ -28,6 +28,8 @@ final class TextsTests: XCTestCase {
         XCTAssertEqual(hu.month(Month(2027, 1)), "2027. január")
         XCTAssertEqual(hu.shortDate(date), "Sze, jan. 6.")
         XCTAssertEqual(ro.shortDate(date), "Mie., 6 ian.")
+        XCTAssertEqual(hu.shortestDate(date), "Jan. 6.")
+        XCTAssertEqual(ro.shortestDate(date), "6 ian.")
         XCTAssertEqual(ro.weekdays.count, 7)
         XCTAssertEqual(hu.weekdays, ["H", "K", "Sze", "Cs", "P", "Szo", "V"])
         XCTAssertEqual(hu(.inDays, 4), "4 nap múlva")

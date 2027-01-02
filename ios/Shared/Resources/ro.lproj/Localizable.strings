@@ -33,4 +33,5 @@
 "reminder_blocked" = "Notificările sunt blocate pentru această aplicație. Permiteți-le din setările telefonului.";
 "open_phone_settings" = "Setările telefonului";
 "short_date_pattern" = "EEE, d MMM";
+"day_pattern" = "d MMM";
 "widget_info" = "Ziua următoarei ridicări și ce se ridică.";

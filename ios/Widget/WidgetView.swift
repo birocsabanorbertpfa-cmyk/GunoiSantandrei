@@ -110,7 +110,8 @@ struct WidgetView: View {
     private var inline: some View {
         if let day = days.first {
             Label {
-                Text("\(texts.shortDate(day.date)) \(texts.names(day.types))")
+                // One short line, and iOS puts today's day in front of it.
+                Text("\(texts.shortestDate(day.date)) \(texts.names(day.types))")
             } icon: {
                 day.types[0].icon
             }

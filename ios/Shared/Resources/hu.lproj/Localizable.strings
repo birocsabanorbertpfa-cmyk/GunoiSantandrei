@@ -33,4 +33,5 @@
 "reminder_blocked" = "Ennél az appnál le van tiltva az értesítés. A telefon beállításaiban engedélyezheted.";
 "open_phone_settings" = "Telefon beállításai";
 "short_date_pattern" = "EEE, MMM d.";
+"day_pattern" = "MMM d.";
 "widget_info" = "Mikor lesz a következő szállítás, és mit visznek.";

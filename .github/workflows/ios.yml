@@ -58,7 +58,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [light, dark]
+        include:
+          - mode: light
+            notifications: refuse
+          - mode: dark
+            notifications: allow
     steps:
       - uses: actions/checkout@v7
       - run: brew install xcodegen && xcodegen generate
@@ -74,7 +78,8 @@ jobs:
           echo "PHONE=$PHONE" >> "$GITHUB_ENV"
       - name: Use the app and take pictures
         env:
-          # xcodebuild hands this to the tests as SHOTS
+          # xcodebuild hands these to the tests as SHOTS and NOTIFICATIONS
+          TEST_RUNNER_NOTIFICATIONS: ${{ matrix.notifications }}
           TEST_RUNNER_SHOTS: ${{ github.workspace }}/ios/build/screenshots
         run: >
           xcodebuild test -quiet -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei
