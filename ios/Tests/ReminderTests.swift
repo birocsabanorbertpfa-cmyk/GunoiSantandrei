@@ -134,6 +134,20 @@ final class ReminderTests: XCTestCase {
         }
     }
 
+    func testSampleIsTimedLikeARealOneButToTheSecond() throws {
+        let now = moment("2027-01-02 10:00"), at = Date(timeIntervalSince1970: Date.now.timeIntervalSince1970.rounded() + 75)
+        let request = Reminders.sample(0, Reminder(at: at, day: calendar.days[0]), texts: Texts(.hu), now: now)
+        XCTAssertEqual(request.content.title, "Próba: Műanyag és fém")
+        XCTAssertEqual(request.content.body, "Szerda, január 6. · sárga zsák")
+        XCTAssertEqual((request.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate(), at)
+        XCTAssertEqual(
+            Reminders.sampleTimes(now: moment("2027-01-02 19:30")),
+            [moment("2027-01-02 19:30").addingTimeInterval(10)]
+                + ["20:00", "21:00", "22:00"].map { moment("2027-01-02 " + $0) }
+        )
+        XCTAssertEqual(Texts(.hu).time(moment("2027-07-05 19:05")), "19:05")
+    }
+
     func testOverdueReminderIsShownAtOnce() {
         let reminder = Reminder(at: moment("2027-01-05 19:00"), day: calendar.days[0])
         XCTAssertNil(Reminders.pickup(reminder, texts: Texts(.ro), now: moment("2027-01-05 20:00")).trigger)

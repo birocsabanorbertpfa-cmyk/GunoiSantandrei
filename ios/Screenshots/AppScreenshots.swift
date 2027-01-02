@@ -15,9 +15,9 @@ final class AppScreenshots: XCTestCase {
         }
     }
 
-    private func launch(_ language: String, now: String = "2027-01-02T10:00:00Z") -> XCUIApplication {
+    private func launch(_ language: String, now: String = "2027-01-02T10:00:00Z", _ more: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-language", language]
+        app.launchArguments = ["-language", language] + more
         app.launchEnvironment["GUNOI_NOW"] = now
         app.launch()
         return app
@@ -101,6 +101,25 @@ final class AppScreenshots: XCTestCase {
             XCTAssertEqual(reminder.value as? String, "1")
             try Camera.shoot("settings-reminder-on-hu")
         }
+    }
+
+    /// The real way through: iOS holds the sample and shows it by itself while the app is in the background.
+    /// Runs after testNotification, which has switched the reminder on.
+    func testSampleNotification() throws {
+        if ProcessInfo.processInfo.environment["NOTIFICATIONS"] == "refuse" { throw XCTSkip("refused") }
+        // Forgets that testNotification has already announced the last pickup.
+        let app = launch("hu", ["-reminded_until", ""])
+        openSettings(app)
+        let send = app.buttons["Próbaértesítések"]
+        expect(send, 10)
+        send.tap()
+        expect(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Az igazi legközelebb'")).firstMatch, 5)
+        try Camera.shoot("reminder-sample-hu")
+        XCUIDevice.shared.press(.home)
+        expect(phone.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS 'Próba: '")
+        ).firstMatch, 20)
+        try Camera.shoot("reminder-sample-arrived-hu")
     }
 
     private func expect(_ element: XCUIElement, _ seconds: TimeInterval, line: UInt = #line) {

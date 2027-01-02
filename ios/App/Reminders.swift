@@ -59,7 +59,8 @@ final class Reminders {
         center.removePendingNotificationRequests(withIdentifiers: waiting.filter { id in
             // One that is due this very second counts as announced, so it must be left to ring.
             let isDue = Self.day(of: id).map { day in log.remindedUntil.map { day <= $0 } ?? false } ?? false
-            return !wanted.contains(id) && !isDue
+            let isSample = settings.reminder.enabled && id.hasPrefix(Self.samplePrefix)
+            return !wanted.contains(id) && !isDue && !isSample
         })
         for request in requests { try? await center.add(request) }
 
@@ -72,6 +73,7 @@ final class Reminders {
 
     nonisolated static let pickupPrefix = "pickup-"
     nonisolated static let noDataPrefix = "no-data-"
+    nonisolated static let samplePrefix = "sample-"
 
     nonisolated private static func day(of identifier: String) -> Day? { Day(String(identifier.suffix(10))) }
 
@@ -104,7 +106,7 @@ final class Reminders {
         let trigger = reminder.at > now
             ? UNCalendarNotificationTrigger(
                 dateMatching: santandrei.dateComponents(
-                    [.calendar, .timeZone, .year, .month, .day, .hour, .minute], from: reminder.at
+                    [.calendar, .timeZone, .year, .month, .day, .hour, .minute, .second], from: reminder.at
                 ),
                 repeats: false
             )
@@ -112,6 +114,43 @@ final class Reminders {
         return UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
     }
 }
+
+#if DEBUG || TRYOUT
+/// For trying out the notifications without waiting for the evening before a pickup. Not in the store version.
+extension Reminders {
+    /// One in ten seconds, then one every full hour until 22:00 today, made and timed the same way as the real ones.
+    /// Returns when iOS will show the next real one, asked from iOS itself.
+    func sendSamples(texts: Texts) async -> Date? {
+        let today = Day(at: Clock.now), days = store.calendar.days
+        if let day = days.first(where: { $0.date > today }) ?? days.last {
+            let now = Date()
+            for (index, at) in Self.sampleTimes(now: now).enumerated() {
+                try? await center.add(Self.sample(index, Reminder(at: at, day: day), texts: texts, now: now))
+            }
+        }
+        return await center.pendingNotificationRequests()
+            .filter { $0.identifier.hasPrefix(Self.pickupPrefix) }
+            .compactMap { ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() }
+            .min()
+    }
+
+    nonisolated static func sampleTimes(now: Date) -> [Date] {
+        let today = Day(at: now)
+        return [now.addingTimeInterval(10)]
+            + (0...22).map { today.at(ClockTime(hour: $0, minute: 0)) }.filter { $0 > now.addingTimeInterval(60) }
+    }
+
+    nonisolated static func sample(
+        _ index: Int, _ reminder: Reminder, texts: Texts, now: Date
+    ) -> UNNotificationRequest {
+        let real = pickup(reminder, texts: texts, now: now).content
+        return request(
+            "\(samplePrefix)\(index)", for: reminder, now: now,
+            title: texts(.reminderSampleTitle, real.title), body: real.body
+        )
+    }
+}
+#endif
 
 /// Shows the notification also when the app happens to be open.
 private final class ForegroundPresenter: NSObject, UNUserNotificationCenterDelegate {

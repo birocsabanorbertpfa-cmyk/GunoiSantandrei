@@ -59,6 +59,10 @@ struct Texts: Sendable {
         case reminderTime = "reminder_time"
         case reminderBlocked = "reminder_blocked"
         case openPhoneSettings = "open_phone_settings"
+        case reminderSample = "reminder_sample"
+        case reminderSampleTitle = "reminder_sample_title"
+        case reminderSampleSent = "reminder_sample_sent"
+        case reminderSampleNext = "reminder_sample_next"
         case widget
         case widgetDescription = "widget_description"
         case widgetHome = "widget_home"
@@ -79,6 +83,12 @@ struct Texts: Sendable {
 
     /// "Miercuri, 6 ianuarie"
     func date(_ day: Day) -> String { format(day.utcDate, self[.datePattern]) }
+
+    /// "19:00", by the clock in Sântandrei
+    func time(_ date: Date) -> String {
+        let parts = santandrei.dateComponents([.hour, .minute], from: date)
+        return String(format: "%02d:%02d", parts.hour!, parts.minute!)
+    }
 
     /// "Mie., 6 ian."
     func shortDate(_ day: Day) -> String { format(day.utcDate, self[.shortDatePattern]) }

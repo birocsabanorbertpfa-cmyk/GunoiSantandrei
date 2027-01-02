@@ -76,6 +76,10 @@ final class AppModel {
         if calendar.revision != revision { planReminders() }
     }
 
+    #if DEBUG || TRYOUT
+    func sendSampleReminders() async -> Date? { await reminders.sendSamples(texts: texts) }
+    #endif
+
     private func planReminders() {
         Task { await reminders.schedule(texts: texts) }
     }

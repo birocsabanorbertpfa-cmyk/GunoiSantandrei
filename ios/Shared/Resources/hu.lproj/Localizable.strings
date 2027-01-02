@@ -41,3 +41,7 @@
 "widget_home_ios17" = "Kezdőképernyő: nyomd hosszan egy üres helyen, koppints a bal felső + jelre, és keresd meg: Gunoi Sântandrei.";
 "widget_lock" = "Zárolási képernyő: nyomd hosszan, koppints a testreszabásra, majd az óra alatti helyre.";
 "widget_language" = "Nyelv: nyomd hosszan a kitett widgetet, és nyisd meg a szerkesztését.";
+"reminder_sample" = "Próbaértesítések";
+"reminder_sample_title" = "Próba: %@";
+"reminder_sample_sent" = "10 másodperc múlva jön egy, zárold le addig a telefont. Utána ma 22:00-ig minden egész órakor jön még egy.";
+"reminder_sample_next" = "Az igazi legközelebb: %@, %@";

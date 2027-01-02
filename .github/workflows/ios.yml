@@ -33,11 +33,12 @@ jobs:
           xcodebuild test -quiet -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei
           -destination "platform=iOS Simulator,name=iPhone 17" -derivedDataPath build/derived
           -only-testing:Tests
+      # TRYOUT adds the button for sample notifications; a store build must go without it.
       - name: Build without signing
         run: >
           xcodebuild build -quiet -project GunoiSantandrei.xcodeproj -scheme GunoiSantandrei -configuration Release
           -destination "generic/platform=iOS" -derivedDataPath build/derived
-          CODE_SIGNING_ALLOWED=NO
+          CODE_SIGNING_ALLOWED=NO SWIFT_ACTIVE_COMPILATION_CONDITIONS=TRYOUT
       - name: Pack the IPA
         run: |
           mkdir -p build/ipa/Payload

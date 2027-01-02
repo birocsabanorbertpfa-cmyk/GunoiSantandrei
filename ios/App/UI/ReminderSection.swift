@@ -11,6 +11,8 @@ struct ReminderSection: View {
     /// Nil until iOS has answered.
     @State private var allowed: Bool?
     @State private var refused = false
+    /// What is said after asking for samples.
+    @State private var sampleNote: String?
 
     private var config: ReminderConfig { model.reminder }
     private var isOn: Bool { config.enabled && allowed != false }
@@ -31,6 +33,13 @@ struct ReminderSection: View {
                 // The picker only carries hours and minutes, so it must not know about summer time.
                 .environment(\.timeZone, utc.timeZone)
                 .environment(\.calendar, utc)
+                #if DEBUG || TRYOUT
+                Button(texts[.reminderSample]) { Task { await sendSamples() } }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Palette.accent)
+                    .frame(minHeight: 44)
+                if let sampleNote { Text(sampleNote).font(.subheadline) }
+                #endif
             } else if allowed == false, refused || config.enabled {
                 Text(texts[.reminderBlocked]).font(.subheadline)
                 Button(texts[.openPhoneSettings]) {
@@ -41,6 +50,8 @@ struct ReminderSection: View {
                 .frame(minHeight: 44)
             }
         }
+        .onChange(of: config) { sampleNote = nil }
+        .onChange(of: texts.language) { sampleNote = nil }
         // The permission can change in the system settings while we are away.
         .task(id: scenePhase) {
             if scenePhase == .active { await readPermission() }
@@ -66,6 +77,15 @@ struct ReminderSection: View {
             if granted == true { model.change(ReminderConfig(enabled: true, time: config.time)) }
         }
     }
+
+    #if DEBUG || TRYOUT
+    private func sendSamples() async {
+        let next = await model.sendSampleReminders()
+        sampleNote = ([texts[.reminderSampleSent]] + [next].compactMap { $0 }.map {
+            texts(.reminderSampleNext, texts.date(Day(at: $0)), texts.time($0))
+        }).joined(separator: "\n")
+    }
+    #endif
 
     private func setTime(_ date: Date) {
         let parts = utc.dateComponents([.hour, .minute], from: date)

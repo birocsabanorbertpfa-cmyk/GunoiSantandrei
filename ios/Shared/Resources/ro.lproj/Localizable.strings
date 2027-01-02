@@ -41,3 +41,7 @@
 "widget_home_ios17" = "Ecranul principal: ține apăsat pe un loc gol, atinge semnul + din stânga sus și caută Gunoi Sântandrei.";
 "widget_lock" = "Ecranul blocat: ține apăsat, alege personalizarea și atinge locul de sub ceas.";
 "widget_language" = "Limba: ține apăsat pe widget și deschide editarea lui.";
+"reminder_sample" = "Notificări de probă";
+"reminder_sample_title" = "Probă: %@";
+"reminder_sample_sent" = "Una vine în 10 secunde, blochează telefonul până atunci. Apoi vine câte una la fiecare oră fixă, azi până la 22:00.";
+"reminder_sample_next" = "Următoarea adevărată: %@, %@";
