@@ -49,14 +49,20 @@ final class WidgetScreenshots: XCTestCase {
         phone.icons.matching(NSPredicate(format: "label CONTAINS 'Gunoi' AND value CONTAINS 'Widget'"))
             .firstMatch.press(forDuration: 1.5)
         tap(phone.buttons["Edit Widget"])
+        let choice = phone.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS 'Automat' OR value CONTAINS 'Automat'")
+        ).firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 20))
+        try Camera.dump(phone, "widget-options")
+        choice.tap()
         wait(2)
-        try Camera.shoot("widget-options")
-        tap(phone.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Automat'")).firstMatch)
+        try Camera.dump(phone, "widget-options-open")
         tap(phone.buttons["Magyar"])
-        wait(1)
-        XCUIDevice.shared.press(.home)
-        wait(5)
-        try Camera.shoot("widget-home-screen-hu")
+        wait(3)
+        try Camera.dump(phone, "widget-options-chosen")
+        at(0.5, 0.95).tap()
+        wait(20)
+        try Camera.dump(phone, "widget-home-screen-hu")
     }
 
     func testLockScreen() throws {
