@@ -1,4 +1,3 @@
-import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -14,34 +13,6 @@ struct GunoiWidget: Widget {
         .supportedFamilies([
             .systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline,
         ])
-    }
-}
-
-/// Long press > Edit Widget. The widget cannot see the language chosen in the app, that would need an
-/// App Group, so it follows the phone unless told otherwise here.
-struct WidgetOptions: WidgetConfigurationIntent {
-    static let title: LocalizedStringResource = "next_pickup"
-
-    @Parameter(title: "language", default: .automatic)
-    var language: WidgetLanguage
-}
-
-enum WidgetLanguage: String, AppEnum {
-    case automatic, ro, hu
-
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "language"
-    static let caseDisplayRepresentations: [WidgetLanguage: DisplayRepresentation] = [
-        .automatic: "language_auto",
-        .ro: "Română",
-        .hu: "Magyar",
-    ]
-
-    var texts: Texts {
-        switch self {
-        case .automatic: Texts(.automatic)
-        case .ro: Texts(.ro)
-        case .hu: Texts(.hu)
-        }
     }
 }
 
