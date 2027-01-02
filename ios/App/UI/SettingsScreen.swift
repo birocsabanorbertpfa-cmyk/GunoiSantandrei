@@ -7,6 +7,11 @@ struct SettingsScreen: View {
     var body: some View {
         Page {
             Section(title: texts[.reminder]) { ReminderSection() }
+            // An app cannot place its widget on iOS, so this tells how to.
+            Section(title: texts[.widget]) {
+                Text(texts[.widgetDescription]).font(.subheadline)
+                Text(texts[.widgetHow]).font(.subheadline).foregroundStyle(Palette.textSoft)
+            }
             Section(title: texts[.language]) { languagePicker }
             Section(title: texts[.wasteTypes]) {
                 ForEach(WasteType.allCases, id: \.self, content: wasteRow)

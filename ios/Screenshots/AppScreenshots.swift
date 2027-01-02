@@ -35,6 +35,8 @@ final class AppScreenshots: XCTestCase {
             openSettings(app)
             expect(app.switches.firstMatch, 10)
             try Camera.shoot("settings-\(language)")
+            app.swipeUp()
+            try Camera.shoot("settings-end-\(language)")
         }
     }
 

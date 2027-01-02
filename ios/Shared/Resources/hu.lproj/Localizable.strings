@@ -35,3 +35,6 @@
 "short_date_pattern" = "EEE, MMM d.";
 "day_pattern" = "MMM d.";
 "widget_info" = "Mikor lesz a következő szállítás, és mit visznek.";
+"widget" = "Widget";
+"widget_description" = "A következő szállítás a kezdőképernyőn és a zárolási képernyőn.";
+"widget_how" = "Nyomd hosszan a kezdőképernyőt, válaszd a widget hozzáadását, és keresd meg: Gunoi Sântandrei. Nyelvet váltani a kitett widgetet hosszan nyomva, a szerkesztésénél tudsz.";

@@ -35,3 +35,6 @@
 "short_date_pattern" = "EEE, d MMM";
 "day_pattern" = "d MMM";
 "widget_info" = "Ziua următoarei ridicări și ce se ridică.";
+"widget" = "Widget";
+"widget_description" = "Următoarea ridicare pe ecranul principal și pe ecranul blocat.";
+"widget_how" = "Ține apăsat pe ecranul principal, alege adăugarea unui widget și caută Gunoi Sântandrei. Limba se schimbă ținând apăsat pe widget, la editarea lui.";

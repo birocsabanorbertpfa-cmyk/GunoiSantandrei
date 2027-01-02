@@ -59,6 +59,9 @@ struct Texts: Sendable {
         case reminderTime = "reminder_time"
         case reminderBlocked = "reminder_blocked"
         case openPhoneSettings = "open_phone_settings"
+        case widget
+        case widgetDescription = "widget_description"
+        case widgetHow = "widget_how"
         case widgetInfo = "widget_info"
     }
 
