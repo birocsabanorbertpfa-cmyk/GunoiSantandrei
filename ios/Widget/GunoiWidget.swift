@@ -34,7 +34,7 @@ struct Provider: AppIntentTimelineProvider {
     }
 
     func snapshot(for options: WidgetOptions, in context: Context) async -> WidgetEntry {
-        await entries(count: 1, texts: options.language.texts)[0]
+        await entries(count: 1, texts: options.texts)[0]
     }
 
     func timeline(for options: WidgetOptions, in context: Context) async -> Timeline<WidgetEntry> {
@@ -43,7 +43,7 @@ struct Provider: AppIntentTimelineProvider {
         let moments = await store.calendar.widgetMoments(now: .now, count: Self.days)
         // Asks again in a day for a fresh calendar; until then midnight needs no one.
         return Timeline(
-            entries: moments.map { WidgetEntry(moment: $0, texts: options.language.texts) },
+            entries: moments.map { WidgetEntry(moment: $0, texts: options.texts) },
             policy: .after(.now.addingTimeInterval(24 * 60 * 60))
         )
     }

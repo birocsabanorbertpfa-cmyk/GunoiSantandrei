@@ -45,24 +45,23 @@ final class WidgetScreenshots: XCTestCase {
         wait(10)
         try Camera.shoot("widget-home-screen")
 
-        // The language of the widget on top: Edit Widget > Limba > Magyar
-        phone.icons.matching(NSPredicate(format: "label CONTAINS 'Gunoi' AND value CONTAINS 'Widget'"))
-            .firstMatch.press(forDuration: 1.5)
-        tap(phone.buttons["Edit Widget"])
-        let choice = phone.descendants(matching: .any).matching(
-            NSPredicate(format: "label CONTAINS 'Automat' OR value CONTAINS 'Automat'")
+        // The widget on top in the other language: Edit Widget > Română ⇄ Magyar
+        let widget = phone.icons.matching(
+            NSPredicate(format: "label CONTAINS 'Gunoi' AND value CONTAINS 'Widget'")
         ).firstMatch
-        XCTAssertTrue(choice.waitForExistence(timeout: 20))
-        try Camera.dump(phone, "widget-options")
-        choice.tap()
-        wait(2)
-        try Camera.dump(phone, "widget-options-open")
-        tap(phone.buttons["Magyar"])
-        wait(3)
-        try Camera.dump(phone, "widget-options-chosen")
+        let before = widget.screenshot().pngRepresentation
+        widget.press(forDuration: 1.5)
+        tap(phone.buttons["Edit Widget"])
+        let language = phone.switches.firstMatch
+        XCTAssertTrue(language.waitForExistence(timeout: 20))
+        language.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        wait(1)
+        try Camera.shoot("widget-options")
         at(0.5, 0.95).tap()
-        wait(20)
-        try Camera.dump(phone, "widget-home-screen-hu")
+        wait(10)
+        try Camera.shoot("widget-home-screen-hu")
+        // Its text cannot be read from outside, but it must have changed.
+        XCTAssertNotEqual(widget.screenshot().pngRepresentation, before)
     }
 
     func testLockScreen() throws {
@@ -107,7 +106,7 @@ final class WidgetScreenshots: XCTestCase {
     private func wait(_ seconds: TimeInterval) { Thread.sleep(forTimeInterval: seconds) }
 
     private func tap(_ element: XCUIElement, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "line \(line): \(element)", line: line)
+        XCTAssertTrue(element.waitForExistence(timeout: 20), "line \(line): \(element)", line: line)
         element.tap()
     }
 }

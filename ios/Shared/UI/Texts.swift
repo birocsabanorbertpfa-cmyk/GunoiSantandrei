@@ -4,6 +4,8 @@ import SwiftUI
 enum Language: String, CaseIterable, Sendable {
     case ro, hu
 
+    var other: Language { self == .ro ? .hu : .ro }
+
     /// The phone's language. iOS puts the one chosen for this app in its own settings first in the list.
     static var automatic: Language { preferred(from: Locale.preferredLanguages) }
 

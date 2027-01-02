@@ -20,7 +20,7 @@ How it differs from Android:
   whenever the app is opened, and in the background when iOS allows it.
 - **The widget** keeps its own calendar and downloads it itself. Sharing with the app would need an App Group,
   which is not dependable with a free Apple account. For the same reason it does not see the language chosen in
-  the app: long press the widget, then *Edit Widget*.
+  the app and follows the phone; to switch it, long press it, then *Edit Widget*, *Română ⇄ Magyar*.
 
 ## Installing on your own iPhone from Windows, with a free Apple account
 

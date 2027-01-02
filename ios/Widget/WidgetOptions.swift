@@ -1,30 +1,18 @@
 import AppIntents
 
 /// Long press > Edit Widget. The widget cannot see the language chosen in the app, that would need an
-/// App Group, so it follows the phone unless told otherwise here.
+/// App Group, so it follows the phone unless it is switched to the other language here.
+///
+/// A switch and not a list of languages: in the simulator iOS hands over the chosen list item, but
+/// App Intents does not recognise it in an app without a real signature, and the default comes back.
 struct WidgetOptions: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "next_pickup"
 
-    @Parameter(title: "Limba / Nyelv", default: .automatic)
-    var language: WidgetLanguage
-}
-
-/// In both languages: iOS looks these texts up itself, and would mix the two on an English phone.
-enum WidgetLanguage: String, AppEnum {
-    case automatic, ro, hu
-
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Limba / Nyelv"
-    static let caseDisplayRepresentations: [WidgetLanguage: DisplayRepresentation] = [
-        .automatic: "Automat / Automatikus",
-        .ro: "Română",
-        .hu: "Magyar",
-    ]
+    @Parameter(title: "Română ⇄ Magyar", default: false)
+    var otherLanguage: Bool
 
     var texts: Texts {
-        switch self {
-        case .automatic: Texts(.automatic)
-        case .ro: Texts(.ro)
-        case .hu: Texts(.hu)
-        }
+        let automatic = Language.automatic
+        return Texts(otherLanguage ? automatic.other : automatic)
     }
 }
