@@ -64,6 +64,23 @@ final class WidgetScreenshots: XCTestCase {
         XCTAssertNotEqual(widget.screenshot().pngRepresentation, before)
     }
 
+    /// The easy way that the settings screen describes.
+    func testIconBecomesWidget() throws {
+        let icon = phone.icons.matching(
+            NSPredicate(format: "label CONTAINS 'Gunoi' AND NOT (value CONTAINS 'Widget')")
+        ).firstMatch
+        XCTAssertTrue(icon.waitForExistence(timeout: 20))
+        icon.press(forDuration: 1.5)
+        wait(2)
+        try Camera.shoot("widget-from-icon-menu")
+        try Camera.dump(phone, "widget-from-icon-menu")
+        let size = phone.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'medium'")).firstMatch
+        if size.waitForExistence(timeout: 3) { size.tap() }
+        wait(8)
+        try Camera.shoot("widget-from-icon")
+        XCUIDevice.shared.press(.home)
+    }
+
     func testLockScreen() throws {
         XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
         wait(2)

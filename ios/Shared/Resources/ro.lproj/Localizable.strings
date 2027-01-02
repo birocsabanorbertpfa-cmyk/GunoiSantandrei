@@ -37,4 +37,7 @@
 "widget_info" = "Ziua următoarei ridicări și ce se ridică.";
 "widget" = "Widget";
 "widget_description" = "Următoarea ridicare pe ecranul principal și pe ecranul blocat.";
-"widget_how" = "Ține apăsat pe ecranul principal, alege adăugarea unui widget și caută Gunoi Sântandrei. Limba se schimbă ținând apăsat pe widget, la editarea lui.";
+"widget_home" = "Ecranul principal: ține apăsat pe pictograma aplicației și atinge una dintre mărimi, jos în meniu.";
+"widget_home_ios17" = "Ecranul principal: ține apăsat pe un loc gol, atinge semnul + din stânga sus și caută Gunoi Sântandrei.";
+"widget_lock" = "Ecranul blocat: ține apăsat, alege personalizarea și atinge locul de sub ceas.";
+"widget_language" = "Limba: ține apăsat pe widget și deschide editarea lui.";

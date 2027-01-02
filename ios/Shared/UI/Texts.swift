@@ -61,7 +61,10 @@ struct Texts: Sendable {
         case openPhoneSettings = "open_phone_settings"
         case widget
         case widgetDescription = "widget_description"
-        case widgetHow = "widget_how"
+        case widgetHome = "widget_home"
+        case widgetHomeIOS17 = "widget_home_ios17"
+        case widgetLock = "widget_lock"
+        case widgetLanguage = "widget_language"
         case widgetInfo = "widget_info"
     }
 

@@ -10,7 +10,9 @@ struct SettingsScreen: View {
             // An app cannot place its widget on iOS, so this tells how to.
             Section(title: texts[.widget]) {
                 Text(texts[.widgetDescription]).font(.subheadline)
-                Text(texts[.widgetHow]).font(.subheadline).foregroundStyle(Palette.textSoft)
+                ForEach(widgetSteps, id: \.self) { step in
+                    Text(texts[step]).font(.subheadline).foregroundStyle(Palette.textSoft)
+                }
             }
             Section(title: texts[.language]) { languagePicker }
             Section(title: texts[.wasteTypes]) {
@@ -20,6 +22,12 @@ struct SettingsScreen: View {
         }
         .navigationTitle(Text(texts[.settings]))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Since iOS 18 the menu of the app icon can turn the icon into the widget.
+    private var widgetSteps: [Texts.Key] {
+        if #available(iOS 18, *) { return [.widgetHome, .widgetLock, .widgetLanguage] }
+        return [.widgetHomeIOS17, .widgetLock, .widgetLanguage]
     }
 
     private var languagePicker: some View {

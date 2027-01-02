@@ -37,4 +37,7 @@
 "widget_info" = "Mikor lesz a következő szállítás, és mit visznek.";
 "widget" = "Widget";
 "widget_description" = "A következő szállítás a kezdőképernyőn és a zárolási képernyőn.";
-"widget_how" = "Nyomd hosszan a kezdőképernyőt, válaszd a widget hozzáadását, és keresd meg: Gunoi Sântandrei. Nyelvet váltani a kitett widgetet hosszan nyomva, a szerkesztésénél tudsz.";
+"widget_home" = "Kezdőképernyő: nyomd hosszan az app ikonját, és a menü alján koppints az egyik méretre.";
+"widget_home_ios17" = "Kezdőképernyő: nyomd hosszan egy üres helyen, koppints a bal felső + jelre, és keresd meg: Gunoi Sântandrei.";
+"widget_lock" = "Zárolási képernyő: nyomd hosszan, koppints a testreszabásra, majd az óra alatti helyre.";
+"widget_language" = "Nyelv: nyomd hosszan a kitett widgetet, és nyisd meg a szerkesztését.";
